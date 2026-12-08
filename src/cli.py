@@ -42,6 +42,15 @@ def main():
         run_ml(args.input, args.output)
         sys.exit(0)
 
+    if args.stage == "nosql":
+        if not args.output:
+            print("Saida obrigatoria para nosql", file=sys.stderr)
+            sys.exit(1)
+        from src.nosql import run_nosql
+
+        run_nosql(args.input, args.output)
+        sys.exit(0)
+
     print(f"Estagio {args.stage} nao implementado ainda", file=sys.stderr)
     sys.exit(1)
 

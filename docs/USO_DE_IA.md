@@ -205,6 +205,24 @@ Me ajuda a montar o docs/planejamento.md com as 7 seções? Quero tudo informal 
 
 ---
 
+---
+
+## Entrada 13
+
+- **Data:** 08/12/2026
+- **Ferramenta e modelo:** Claude (Anthropic), Claude Opus 5.5
+- **Etapa:** Estágio NoSQL (revisão e fechamento)
+- **Pergunta literal:**
+  "fiz o estagio nosql em src/nosql.py com DocumentCollection, parse_catalog e format_catalog, liguei no cli.py, preenchi o NoSQL no DECISOES.md e fiz o teste com hypothesis em tests/test_nosql.py. rodei o build, o pytest e o estagio na amostra e saiu codigo 0. pode revisar?"
+- **Resumo da resposta:** Apontou que `parse_catalog` mantinha a ordem das chaves da entrada em vez de ordenar por `FIELD_ORDER`, que o teste com `hypothesis` não testava chaves fora de ordem nem inspecionava `first_parse`, que a escala no `DECISOES.md` deveria ser 250.000 produtos (e não 10 mil), que o template tinha `## NoSQL` duplicado e que era preciso explicitar a decisão sobre `product_id` repetido e campos extras.
+- **O que aproveitei:** Ajustei `parse_catalog` para ordenar pelos 5 campos oficiais (mantendo campos extras após eles), atualizei `tests/test_nosql.py` com `st.permutations` e verificação em `first_parse`, corrigi para 250.000 produtos e removi a duplicidade no `docs/DECISOES.md`.
+- **O que descartei:** Nada.
+- **Como validei:** Refiz o `docker build`, rodei `pytest` no container e executei o estágio `nosql` em `data/amostra/products.json`.
+- **Registro da conversa:**
+  - ![Revisão do estágio NoSQL](ia/2026-12-08_nosql_14_revisao.webp)
+
+---
+
 ## Reflexão final
 
 (a ser escrita ao final da prova)

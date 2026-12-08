@@ -42,9 +42,6 @@
 ## stream
 (mesmos campos)
 
-## NoSQL
-(mesmos campos)
-
 ## RDD
 (mesmos campos)
 
@@ -66,6 +63,14 @@
 - **Por que a escolha:** segue rigorosamente o contrato do `README.md`, garante reprodutibilidade com sementes fixas e usa o `pyarrow` já presente no ambiente.
 - **Limitações e riscos:** `pandas` carrega o DataFrame em memória e uma árvore de decisão simples sobre amostra reduzida pode sofrer sobreajuste ou sensibilidade a poucos exemplos no conjunto de teste.
 - **O que mudaria em outro cenário:** para volumes maiores que a memória local ou pipelines distribuídos, eu avaliaria processamento particionado/Spark e análises exploratórias separadas do contrato fixo de entrega.
+
+## NoSQL
+- **Problema:** modelar e consultar o catálogo de produtos (`products.json`, 10 produtos na amostra; 250.000 produtos na escala) para contar produtos por categoria com chaves ordenadas em `catalog_query.json` (UTF-8, quebra `\n`), garantindo round-trip (`parse_catalog(format_catalog(parse_catalog(x))) == parse_catalog(x)`), normalização de tipos (`product_id` para `int`, `price` para `float`) e ordem dos campos `product_id`, `category`, `brand`, `price`, `title`.
+- **Escolha:** modelagem orientada a documentos em memória (`DocumentCollection` com documentos JSON normalizados e agregação por `category` no estilo `$group`), mantendo campos extras após os 5 campos oficiais, acompanhada de `parse_catalog`, `format_catalog` e teste de propriedade com `hypothesis` (`st.permutations` e `allow_nan=False`).
+- **Alternativas consideradas:** modelo chave-valor (ex.: `product_id -> documento`, que facilita lookup por chave primária mas exige varrer os valores para agregar por categoria) ou contagem direta em dicionário/lista sem abstração de coleção e agregação.
+- **Por que a escolha:** o modelo de documento reflete diretamente a estrutura JSON de cada produto e torna explícita a consulta de agregação por `category` em ambiente offline sem banco externo; na amostra os 10 `product_id` são distintos, então cada documento conta uma vez.
+- **Limitações e riscos:** o carregamento e a agregação em memória não escalam para volumes massivos sem particionamento ou streaming, e caso surjam `product_id` duplicados em outras cargas é preciso definir explicitamente se haverá deduplicação antes da contagem.
+- **O que mudaria em outro cenário:** se o volume do catálogo ultrapassasse a memória local confortavelmente ou exigisse consultas concorrentes de escrita/leitura, eu avaliaria persistência em banco de documentos ou processamento distribuído, além de regra explícita de deduplicação se houvesse duplicatas de `product_id`.
 
 ## DW
 (mesmos campos)
