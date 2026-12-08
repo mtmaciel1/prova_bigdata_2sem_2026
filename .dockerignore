@@ -1,0 +1,12 @@
+**/.git
+**/.github
+**/.cursor
+**/.kiro
+**/.terraform/
+**/*.tfstate
+**/*.tfstate.*
+**/.env
+**/.env.*
+aws-lab/data/
+**/__pycache__/
+**/*.pyc

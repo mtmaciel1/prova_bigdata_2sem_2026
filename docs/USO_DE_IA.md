@@ -103,6 +103,52 @@ Me ajuda a montar o docs/planejamento.md com as 7 seções? Quero tudo informal 
 - **Registro da conversa:**
   ![Revisão final do planejamento liberando o commit](ia/2026-12-08_planejamento_07_revisao_final.webp)
 
+---
+
+## Entrada 7
+
+- **Data:** 08/12/2026
+- **Ferramenta e modelo:** Claude (Anthropic), Claude Opus 5.5
+- **Etapa:** Ambiente de execução (Dockerfile e run.sh)
+- **Pergunta literal:**
+  "Criei o Dockerfile e o run.sh. Rodei o build e os testes e tudo passou. Pode revisar o Dockerfile e o run.sh antes de eu atualizar o DECISOES.md?"
+- **Resumo da resposta:** Validou a imagem base `bookworm`, JDK 17, `JAVA_HOME`, ordem do `COPY requirements.txt`, `set -euo pipefail` e modo `100755` do `run.sh`. Apontou a falta de `.dockerignore`, a necessidade de resolver caminhos relativos no `run.sh` antes de trocar de pasta e a limitação de arquitetura do `JAVA_HOME` (`-amd64`).
+- **O que aproveitei:** Criação do `.dockerignore`, conversão de `--input` e `--output` para caminhos absolutos usando `CALL_DIR` e registro da limitação do `-amd64` no `DECISOES.md`.
+- **O que descartei:** Nada.
+- **Como validei:** Refiz o build da imagem e conferi o comportamento de caminhos relativos a partir de outro diretório.
+- **Registro da conversa:**
+  ![Revisão do Dockerfile e do run.sh](ia/2026-12-08_ambiente_08_revisao_docker.webp)
+---
+
+## Entrada 8
+
+- **Data:** 08/12/2026
+- **Ferramenta e modelo:** Claude (Anthropic), Claude Opus 5.5
+- **Etapa:** Ambiente de execução (.dockerignore e Git Bash)
+- **Pergunta literal:**
+  "fiz o .dockerignore e mexi no run.sh pra tentar resolver os caminhos e validar a porta, mas o docker build deu certo e na hora de testar no git bash o caminho virou C:/... e deu erro 125 e 127. pode olhar o que fiz e me falar como arrumar isso no git bash?"
+- **Resumo da resposta:** Explicou que o Git Bash (MSYS) converte argumentos iniciados com `/` para caminhos do Windows (causando códigos 125 e 127), recomendou `MSYS_NO_PATHCONV=1` ou rodar no WSL, e apontou dois problemas no `.dockerignore`: a exclusão de `data/` (removendo a amostra do container) e falta de `**/` para padrões em subpastas.
+- **O que aproveitei:** Remoção de `data/` do `.dockerignore` (mantendo `aws-lab/data/`), adição de `**/` nos padrões e execução do teste no container com `MSYS_NO_PATHCONV=1`.
+- **O que descartei:** Nada.
+- **Como validei:** Rodei o build e executei `MSYS_NO_PATHCONV=1 docker run --rm --network none -w /tmp prova-bigdata /app/run.sh wordcount --input /app/data/amostra/titles.txt --output /tmp/x.csv`.
+- **Registro da conversa:**
+  ![Erro 125/127 do Git Bash e ajustes no .dockerignore](ia/2026-12-08_ambiente_09_gitbash.webp)
+---
+
+## Entrada 9
+
+- **Data:** 08/12/2026
+- **Ferramenta e modelo:** Claude (Anthropic), Claude Opus 5.5
+- **Etapa:** Ambiente de execução (validação final)
+- **Pergunta literal:**
+  "arrumei o .dockerignore tirando data/ e colocando / nas pastas e arquivos de estado e env, adicionei o Dockerfile no git e rodei o build e o teste com MSYS_NO_PATHCONV=1. saiu com codigo diferente de 0 e a mensagem de nao implementado ainda. pode conferir se ta tudo certo?"
+- **Resumo da resposta:** Confirmou que `.dockerignore`, `run.sh` (modo `100755` e caminhos relativos resolvidos a partir de `/tmp`) e `Dockerfile` estão corretos, sugerindo opcionalmente proteger também `**/.aws/`, `**/*.tfvars`, `**/credentials` e `**/*.pem` no `.dockerignore`.
+- **O que aproveitei:** Inclusão das proteções extras no `.dockerignore` e atualização de `docs/DECISOES.md` e `docs/USO_DE_IA.md` antes do commit.
+- **O que descartei:** Nada.
+- **Como validei:** Conferi `git status` e as entradas preenchidas em `docs/DECISOES.md` e `docs/USO_DE_IA.md`.
+- **Registro da conversa:**
+  ![Validação final do ambiente](ia/2026-12-08_ambiente_10_validacao.webp)
+
 ## Reflexão final
 
 (a ser escrita ao final da prova)

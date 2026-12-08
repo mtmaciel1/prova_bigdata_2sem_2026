@@ -77,3 +77,11 @@ Uma entrada para cada decisão abaixo, com os mesmos campos:
 - Escolha das tabelas gold
 - Tipo e número de workers do job
 - Organização física dos dados comparada no Athena
+
+## Ambiente de execução (Dockerfile e run.sh)
+- **Problema:** construir um ambiente reproduzível e offline para rodar os 11 estágios da prova com Python 3.10, JDK 17 e as versões exatas do requirements.txt, sem rede na execução e sem embutir arquivos grandes ou sensíveis na imagem.
+- **Escolha:** imagem base python:3.10-slim-bookworm, instalação de openjdk-17-jdk-headless com JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64, dependências instaladas via pip a partir do requirements.txt, exclusões via .dockerignore e entrypoint/orquestrador em run.sh convertendo caminhos relativos para absolutos com base no diretório de chamada.
+- **Alternativas consideradas:** usar imagem base sem fixar a versão do Debian, instalar apenas JRE no lugar do JDK ou depender de acesso à rede/arquivos soltos fora da imagem.
+- **Por que a escolha:** fixar bookworm evita quebra de pacote ou mudança de versão do JDK entre builds; o JDK 17 atende ao Spark 3.5.1 com ferramentas completas da JVM; copiar requirements.txt antes do código aproveita o cache de camadas do Docker; e o .dockerignore mantém fora do build pastas pesadas (como aws-lab/data/) e arquivos sensíveis (.env, state e credenciais).
+- **Limitações e riscos:** JAVA_HOME está fixado para arquitetura amd64, o que exige ajuste se o container rodar em arquitetura ARM (como Apple Silicon); o run.sh ainda não cria automaticamente a pasta pai de --output nem restringe a faixa numérica de --port (1 a 65535).
+- **O que mudaria em outro cenário:** se o ambiente de execução fosse nativamente ARM64 sem emulação, eu parametrizaria ou detectaria o caminho do JDK conforme a arquitetura; se o volume de dados ou dependências mudasse, eu revisaria as regras de exclusão e camadas da imagem.
