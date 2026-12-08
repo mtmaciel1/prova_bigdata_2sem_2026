@@ -125,6 +125,16 @@ def main():
             sys.exit(1)
         sys.exit(0)
 
+    if args.stage == "api":
+        from src.api import run_api
+
+        try:
+            run_api(args.input, host="0.0.0.0", port=int(args.port))
+        except Exception as exc:
+            print(str(exc), file=sys.stderr)
+            sys.exit(1)
+        sys.exit(0)
+
     print(f"Estagio {args.stage} nao implementado ainda", file=sys.stderr)
     sys.exit(1)
 

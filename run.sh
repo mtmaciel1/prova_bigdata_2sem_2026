@@ -90,4 +90,5 @@ if [ -n "$OUTPUT_PATH" ]; then
   esac
 fi
 
-PYTHONPATH="$SCRIPT_DIR${PYTHONPATH:+:$PYTHONPATH}" python3 -m src.cli "$STAGE" --input "$INPUT_PATH" ${OUTPUT_PATH:+--output "$OUTPUT_PATH"} --port "$PORT"
+export PYTHONPATH="$SCRIPT_DIR${PYTHONPATH:+:$PYTHONPATH}"
+exec python3 -m src.cli "$STAGE" --input "$INPUT_PATH" ${OUTPUT_PATH:+--output "$OUTPUT_PATH"} --port "$PORT"

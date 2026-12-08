@@ -117,7 +117,16 @@
 - **O que mudaria em outro cenário:** em um pipeline maior ou em produção distribuída, eu avaliaria reutilizar ou isolar melhor o ciclo de vida das sessões/jobs e separar etapas independentes em tarefas orquestradas com retries e observabilidade por estágio.
 
 ## api
-(mesmos campos)
+- **Problema:** expor os resultados consolidados do pipeline por meio de um serviço HTTP concorrente (`./run.sh api --input <diretorio> [--port <porta>]`, padrão `8000`, em `0.0.0.0`) que carregue os artefatos na inicialização, falhe antes de atender se algum arquivo faltar ou estiver inválido, respeite os tipos (`rank` inteiro e `revenue`/`pct_share` como texto), trate `404` e `405` em JSON e propague sinais de encerramento corretamente.
+- **Escolha:** implementar o servidor em `src/api.py` usando `ThreadingHTTPServer` e `BaseHTTPRequestHandler` da biblioteca padrão do Python, carregando `pipeline_summary.json`, `revenue_by_category.csv`, `top_categories.csv` e `dashboard_dataset.csv` na inicialização, ordenando `/receita-por-categoria` por `category` e `/top-categorias` por `rank`, aplicando `urlparse` e `unquote` no roteamento, retornando `405` apenas para métodos não permitidos em rotas existentes e `404` para caminhos inexistentes, e usando `exec python3 -m src.cli ...` no `run.sh`.
+- **Alternativas consideradas:**
+  - *Flask ou FastAPI:* descartados porque não estão no `requirements.txt` do ambiente e adicionariam dependências externas desnecessárias para o contrato HTTP solicitado.
+  - *`HTTPServer` sequencial:* descartado porque atende uma requisição por vez, enquanto a competência exige atendimento concorrente de requisições.
+  - *Retornar `405` para qualquer método diferente de `GET` em qualquer URL (mesmo inexistente):* descartado em favor de `404` quando o caminho não existe e `405` quando o caminho existe mas o método (`POST`, `PUT`, `DELETE`) não é permitido.
+  - *Chamar `python3 -m src.cli` sem `exec` no `run.sh`:* descartado porque o processo `bash` ficaria no meio e poderia não repassar sinais diretamente ao processo Python, deixando o servidor órfão ao ser encerrado.
+- **Por que a escolha:** `ThreadingHTTPServer` atende múltiplas conexões simultaneamente (uma thread por requisição com `daemon_threads = True`) sem depender de frameworks extras, falhar no startup evita subir uma API inconsistente, o `exec` garante que o processo Python receba os sinais diretamente no encerramento e a separação entre `404` e `405` mantém a semântica HTTP clara.
+- **Limitações e riscos:** como o estado é carregado em memória na inicialização, alterações nos arquivos de entrada exigem reiniciar o serviço; além disso, o `BaseHTTPRequestHandler` da biblioteca padrão é adequado para consulta local/concorrente leve, mas não substitui um servidor WSGI/ASGI de produção com workers gerenciados e TLS/autenticação.
+- **O que mudaria em outro cenário:** em um serviço de produção com maior volume, carga contínua ou atualizações dinâmicas de dados, eu usaria um framework web maduro com servidor de aplicação dedicado, recarga/observabilidade estruturada e testes de carga mais abrangentes.
 
 ## Nuvem (AWS)
 Uma entrada para cada decisão abaixo, com os mesmos campos:

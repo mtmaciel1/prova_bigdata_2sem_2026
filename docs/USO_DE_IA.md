@@ -320,6 +320,24 @@ Me ajuda a montar o docs/planejamento.md com as 7 seções? Quero tudo informal 
   ![Revisao final do pipeline e pendencia no DECISOES.md](ia/2026-12-08_pipeline_19_revisao_final.webp)
 ---
 
+---
+
+---
+
+## Entrada 20
+
+- **Data:** 08/12/2026
+- **Ferramenta e modelo:** Claude (Anthropic), Claude Opus 5.5
+- **Etapa:** Estágio API (implementação inicial e revisão face ao contrato do README)
+- **Pergunta literal:** fiz o estagio api no src/api.py com ThreadingHTTPServer e BaseHTTPRequestHandler, lendo os arquivos no inicio e validando tudo, tratando rotas, unquote, 404/405 em json, sort_keys, tipos certos e sem pyspark. botei exec no run.sh, liguei no cli.py, fiz os testes em tests/test_api.py e rodei no docker: passaram os 20 testes.
+- **Resumo da resposta:** Validou a base da API (`ThreadingHTTPServer`, `BaseHTTPRequestHandler`, leitura e validação dos ficheiros na inicialização, `unquote`, `404`/`405` em JSON, `exec` no `run.sh` e ausência de PySpark), mas apontou que `GET /top-categorias` não existia (os dados estavam em `/dashboard` embrulhados em `{"itens": ...}` e sem ordenação por `rank`), `GET /receita-por-categoria` devolvia `{"categorias": ...}` em vez de lista ordenada por `category`, e havia rotas a mais (`/categorias` e `/dashboard`) fora do contrato
+- **O que aproveitei:** Estrutura concorrente com `ThreadingHTTPServer`, validação dos ficheiros de entrada, `exec` no `run.sh` e correção das rotas, formatos e ordenações exigidos pelo README
+- **O que descartei:** Manter as rotas extras `/categorias` e `/dashboard` e o formato embrulhado em objeto nesses dois endpoints
+- **Como validei:** Corrigi os endpoints e os testes, executei o `pytest` no contentor e testei os endpoints com `curl`
+- **Registro da conversa:**
+  ![Revisão da API e diferenças face ao contrato do README](ia/2026-12-08_api_20_revisao.webp)
+---
+
 ## Reflexão Final
 
 (a ser escrita ao final da prova)
