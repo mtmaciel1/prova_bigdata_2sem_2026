@@ -91,7 +91,12 @@
 - **O que mudaria em outro cenário:** se o estágio rodasse sobre tabelas dimensionais grandes ou integradas diretamente a um lakehouse/DW em SQL, eu avaliaria processamento distribuído ou consulta SQL com `ROW_NUMBER() OVER (ORDER BY revenue DESC, category ASC)`.
 
 ## visualização
-(mesmos campos)
+- **Problema:** enriquecer `top_categories.csv` (até 5 categorias selecionadas no `dw`) com a coluna `pct_share` (`(revenue / soma_revenue_entrada) * 100` formatada com 2 casas decimais) e gerar `dashboard_dataset.csv` (`category,revenue,rank,pct_share` em UTF-8 com quebra `\n`), mantendo `rank` inteiro e ordenação por `rank` crescente.
+- **Escolha:** leitura via `pandas.read_csv` com validação explícita do cabeçalho `category,revenue,rank`, conversão de `revenue` para `float` e `rank` para `int`, ordenação estável por `rank_int` crescente (`mergesort`), cálculo de `pct_share` sobre a soma das receitas do arquivo de entrada (definindo `"0.00"` quando a soma total é `0.0`, sem normalizar forçadamente para somar `100.00`) e escrita de arquivo único via `csv.writer` com `f"{x:.2f}"` e `\n`.
+- **Alternativas consideradas:** ajustar artificialmente o último percentual para forçar a soma exata em `100.00` (o que distorceria o cálculo proporcional individual quando há arredondamento em 2 casas, como `33.33` em três partes iguais somando `99.99`), ou deixar `rank` como float (`1.0`).
+- **Por que a escolha:** atende exatamente ao contrato do estágio, mantém `rank` inteiro e `revenue` com 2 casas decimais, evita divisão por zero quando a soma é zero e roda rápido em memória para a tabela reduzida do dashboard.
+- **Limitações e riscos:** arredondamentos em 2 casas podem fazer a soma exibida de `pct_share` diferir em centésimos de `100.00`, e a aritmética com `float` herda a precisão binária do ponto flutuante.
+- **O que mudaria em outro cenário:** se o conjunto de visualização crescesse ou alimentasse um BI diretamente sobre tabelas analíticas em nuvem, eu moveria o cálculo para a camada semântica/SQL do DW ou BI mantendo a mesma regra de denominador e arredondamento.
 
 ## pipeline integrado
 (mesmos campos)

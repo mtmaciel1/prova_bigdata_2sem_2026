@@ -235,6 +235,7 @@ Me ajuda a montar o docs/planejamento.md com as 7 seções? Quero tudo informal 
 - **Registro da conversa:**
   - ![Revisão do estágio RDD](ia/2026-12-08_rdd_14_revisao.webp)
   - ![Correção do arredondamento de 10.005](ia/2026-12-08_rdd_14_revisao_2.webp)
+
 ---
 
 ## Entrada 15
@@ -251,6 +252,7 @@ Me ajuda a montar o docs/planejamento.md com as 7 seções? Quero tudo informal 
 - **Registro da conversa:**
   - ![Erro do Builder e orientação](ia/2026-12-08_sql_15_revisao.webp)
   - ![Fechamento do estágio sql](ia/2026-12-08_sql_15_revisao_2.webp)
+
 ---
 
 ## Entrada 16
@@ -266,7 +268,26 @@ Me ajuda a montar o docs/planejamento.md com as 7 seções? Quero tudo informal 
 - **Como validei:** Refiz o `docker build`, rodei `pytest` no container e executei o estágio `dw` sobre a saída do `sql`.
 - **Registro da conversa:**
   ![Revisão do estágio dw](ia/2026-12-08_dw_16_revisao.webp)
+
 ---
-## Reflexão final
+
+## Entrada 17
+
+- **Data:** 08/12/2026
+- **Ferramenta e modelo:** Claude (Anthropic), Claude Opus 5.5
+- **Etapa:** Estágio VIZ (revisão e fechamento)
+- **Pergunta literal:**
+  "fiz o estagio viz no src/viz.py com pct_share, rank inteiro e caso de soma zero, liguei no cli.py e fiz os testes no test_viz.py. rodei no docker: passaram os 13 testes, deu codigo 0 e gerou o dashboard_dataset.csv com livros, eletronicos e moda. pode dar uma olhada?"
+- **Resumo da resposta:** Validou o cálculo de `pct_share` sobre a soma do arquivo de entrada, a não-forçagem para `100.00`, o `rank` inteiro, o tratamento de soma zero (`0.00`), a ordenação estável com `mergesort` e a validação de cabeçalho; orientou preencher `## visualização` no `DECISOES.md`, registrar a revisão no `USO_DE_IA.md`, opcionalmente adicionar um teste de cabeçalho inválido e anotar que os gráficos PNG de `docs/visualizacao.md` devem ser gerados fora do container para não alterar o `requirements.txt`.
+- **O que aproveitei:** Adicionei o teste de cabeçalho inválido em `tests/test_viz.py`, preenchi `## visualização` no `docs/DECISOES.md` e registrei esta entrada no `docs/USO_DE_IA.md`.
+- **O que descartei:** Nada.
+- **Como validei:** Refiz o `docker build`, rodei `pytest` no container e executei o pipeline encadeado `sql` -> `dw` -> `viz` em `data/amostra`.
+- **Registro da conversa:**
+  ![Revisão do estágio viz](ia/2026-12-08_viz_17_revisao.webp)
+
+  ---
+
+  
+## Reflexão Final
 
 (a ser escrita ao final da prova)
