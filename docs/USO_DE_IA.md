@@ -205,8 +205,6 @@ Me ajuda a montar o docs/planejamento.md com as 7 seções? Quero tudo informal 
 
 ---
 
----
-
 ## Entrada 13
 
 - **Data:** 08/12/2026
@@ -222,6 +220,20 @@ Me ajuda a montar o docs/planejamento.md com as 7 seções? Quero tudo informal 
   - ![Revisão do estágio NoSQL](ia/2026-12-08_nosql_14_revisao.webp)
 
 ---
+
+## Entrada 14
+
+- **Data:** 08/12/2026
+- **Ferramenta e modelo:** Claude (Anthropic), Claude Opus 5.5
+- **Etapa:** Estágio RDD (revisão e fechamento)
+- **Pergunta literal:**
+  "fiz o estagio rdd em src/rdd.py com SparkContext em local, liguei no cli.py, preenchi o RDD no DECISOES.md e fiz o teste em tests/test_rdd.py. rodei no container: o estagio na amostra deu codigo 0 e gerou o CSV, mas no pytest falhou o teste do rdd porque veio 10,8.30 antes de 2,10.01. pode revisar?"
+- **Resumo da resposta:** Apontou que a chave de ordenação convertia `user_id` de volta para `str` (fazendo `"10"` vir antes de `"2"`), recomendou mover a ordenação numérica para dentro do RDD (`sortBy`) convertendo `user_id` para `int` já nos pares, pediu para rodar um comando com `Decimal(10.005)` para verificar como o valor fica guardado em memória e alertou para registrar o limite do `collect()` (50 usuários) no `DECISOES.md`.
+- **O que aproveitei:** Converti `user_id` para `int` na formação dos pares, movi a ordenação para `.sortBy(...)` no RDD, conferi `Decimal(10.005)` no container para manter o esperado `"10.01"` no `tests/test_rdd.py` e documentei o valor exato e o limite de escala do `collect()` no `docs/DECISOES.md`.
+- **O que descartei:** Nada.
+- **Como validei:** Rodei o comando Python com `Decimal(10.005)` no container, refiz o `docker build`, executei `pytest` no container (6 passed) e rodei o estágio `rdd` em `data/amostra/events.jsonl`.
+- **Registro da conversa:**
+  - ![Revisão do estágio RDD](ia/2026-12-08_rdd_14_revisao.webp)
 
 ## Reflexão final
 

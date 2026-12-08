@@ -43,7 +43,12 @@
 (mesmos campos)
 
 ## RDD
-(mesmos campos)
+- **Problema:** calcular a receita total (`revenue` formatada em 2 casas decimais com `f"{x:.2f}"`) apenas de eventos `purchase` por `user_id` a partir de `events.jsonl` (60 linhas na amostra; 5 milhões de eventos na escala), incluindo somente usuários com ao menos uma compra e ordenando por `user_id` numérico crescente em `revenue_by_user.csv` (UTF-8, quebra `\n`).
+- **Escolha:** `SparkContext` em modo `local[*]` com `SPARK_LOCAL_IP=127.0.0.1` e API RDD (`textFile`, `filter`, `map`, `reduceByKey`, `sortBy` com chave numérica `int` e ação `collect`), gravando o CSV final via Python para entregar um único arquivo em `--output`.
+- **Alternativas consideradas:** usar DataFrame/Spark SQL (não atende ao requisito de competência deste estágio, que exige RDD explícito com transformações e ações), ordenar apenas no Python após o `collect()` (deixa a ordenação fora do RDD) ou usar `saveAsTextFile` direto (criaria diretório de partições `part-*` em vez de um arquivo único em `--output`).
+- **Por que a escolha:** mantém todo o pipeline de transformações e ordenação numérica explícito no RDD até a ação `collect()`, e escreve um único arquivo CSV no destino exigido.
+- **Limitações e riscos:** o `collect()` traz o resultado agregado para o driver (viável na escala porque há no máximo 50 usuários, já que a agregação reduz bastante o volume, mas arriscado se a cardinalidade da chave crescer muito); além disso, a soma de `float` em partições e o `f"{x:.2f}"` seguem a representação binária do ponto flutuante (por exemplo, `Decimal(10.005)` mostra que `10.005` é armazenado como `10.0050000000000007815970093361102044582366943359375`, ligeiramente acima de `10.005`, fazendo `f"{10.005:.2f}"` resultar em `"10.01"`).
+- **O que mudaria em outro cenário:** se a quantidade de usuários agregados fosse muito alta para caber no driver ou se o destino fosse um lakehouse particionado, eu avaliaria escrita particionada e tipos decimais exatos (`Decimal`) conforme os requisitos do estágio.
 
 ## SQL
 (mesmos campos)
@@ -100,3 +105,4 @@ Uma entrada para cada decisão abaixo, com os mesmos campos:
 - **Por que a escolha:** fixar bookworm evita quebra de pacote ou mudança de versão do JDK entre builds; o JDK 17 atende ao Spark 3.5.1 com ferramentas completas da JVM; copiar requirements.txt antes do código aproveita o cache de camadas do Docker; e o .dockerignore mantém fora do build pastas pesadas (como aws-lab/data/) e arquivos sensíveis (.env, state e credenciais).
 - **Limitações e riscos:** JAVA_HOME está fixado para arquitetura amd64, o que exige ajuste se o container rodar em arquitetura ARM (como Apple Silicon); o run.sh ainda não cria automaticamente a pasta pai de --output nem restringe a faixa numérica de --port (1 a 65535).
 - **O que mudaria em outro cenário:** se o ambiente de execução fosse nativamente ARM64 sem emulação, eu parametrizaria ou detectaria o caminho do JDK conforme a arquitetura; se o volume de dados ou dependências mudasse, eu revisaria as regras de exclusão e camadas da imagem.
+

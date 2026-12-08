@@ -51,6 +51,15 @@ def main():
         run_nosql(args.input, args.output)
         sys.exit(0)
 
+    if args.stage == "rdd":
+        if not args.output:
+            print("Saida obrigatoria para rdd", file=sys.stderr)
+            sys.exit(1)
+        from src.rdd import run_rdd
+
+        run_rdd(args.input, args.output)
+        sys.exit(0)
+
     print(f"Estagio {args.stage} nao implementado ainda", file=sys.stderr)
     sys.exit(1)
 
