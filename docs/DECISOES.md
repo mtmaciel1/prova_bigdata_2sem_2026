@@ -32,12 +32,12 @@
 ---
 
 ## wordcount
-- **Problema:**
-- **Escolha:**
-- **Alternativas consideradas:**
-- **Por que a escolha:**
-- **Limitações e riscos:**
-- **O que mudaria em outro cenário:**
+- **Problema:** contar a frequência de tokens separados por espaço em branco em `titles.txt` (10 linhas na amostra; até 250 mil títulos na escala) sem alterar maiúsculas/minúsculas, ordenando por contagem decrescente e desempate por palavra crescente, com saída CSV em UTF-8 e quebra `\n`.
+- **Escolha:** implementação em Python puro com funções explícitas para as fases do MapReduce (`map_stage`, `shuffle_sort_stage`, `reduce_stage`) acionadas via `src.cli` a partir do `run.sh`.
+- **Alternativas consideradas:** usar `collections.Counter` direto (esconderia as etapas explícitas do paradigma MapReduce) ou usar Spark RDD (exigiria subir uma JVM, o que adiciona latência inicial sem ganho para o tamanho do estágio).
+- **Por que a escolha:** deixa as três etapas do MapReduce claras e fáceis de testar localmente sem o custo de iniciar uma JVM.
+- **Limitações e riscos:** `readlines()` lê todas as linhas em memória e o agrupamento fica em memória, o que pode pressionar a RAM em volumes muito maiores; além disso, `os.makedirs` assume caminho com diretório pai.
+- **O que mudaria em outro cenário:** com milhões de títulos ou maior pressão de memória, eu migraria o processamento para leitura em fluxo ou Spark RDD e trataria caminhos sem diretório pai de forma centralizada.
 
 ## stream
 (mesmos campos)
@@ -51,11 +51,21 @@
 ## SQL
 (mesmos campos)
 
-## ML
-(mesmos campos)
-
 ## NLP
-(mesmos campos)
+- **Problema:** classificar o sentimento (`pos`, `neg` ou `neu`) e contar os tokens (`text.split()`) de cada avaliação em `reviews.jsonl` (15 linhas na amostra, com `review_id` no formato `rev-000000000000`), ordenando por `review_id` crescente e gerando `sentiment.csv` em UTF-8 com quebra `\n`.
+- **Escolha:** classificação por léxico usando conjuntos (`set`) de palavras positivas e negativas definidos no `README.md`, leitura linha a linha com `json.loads` ignorando linhas vazias e ordenação por `review_id` crescente.
+- **Alternativas consideradas:** usar um modelo de machine learning ou NLP treinado (exige dados rotulados, mais custo e complexidade além do escopo do léxico) ou ordenar numericamente extraindo sufixo inteiro.
+- **Por que a escolha:** o léxico é determinístico, simples e atende diretamente ao contrato do estágio, e `set` garante busca em tempo médio constante por token.
+- **Limitações e riscos:** ordenação lexicográfica em `review_id` pressupõe tamanho fixo e zeros à esquerda (ex.: `rev-000000000002`); a comparação exata não normaliza maiúsculas ou pontuação (como `Excelente!` ou `não.`), e o léxico não capta ironia ou contexto.
+- **O que mudaria em outro cenário:** se o formato do `review_id` mudasse sem zeros à esquerda, eu ordenaria pela chave numérica ou formato padronizado; se o domínio exigisse contexto ou nuances maiores, avaliaria um modelo treinado.
+
+## ML
+- **Problema:** treinar um modelo de árvore de decisão a partir de `features.parquet` (60 linhas na amostra; 5 milhões de eventos na escala) usando exatamente as features `price`, `price_ratio` e `user_bucket` para prever `converteu`, salvando a acurácia em `ml_metrics.json` (UTF-8, chaves ordenadas, arredondada em 4 casas).
+- **Escolha:** leitura via `pandas.read_parquet` (com `pyarrow`), divisão com `train_test_split(..., test_size=0.3, random_state=42, shuffle=True)`, `DecisionTreeClassifier(random_state=42)`, avaliação por `accuracy_score` com `round(..., 4)` e gravação JSON via `json.dump(..., sort_keys=True)`.
+- **Alternativas consideradas:** outros estimadores de classificação, como regressão logística ou random forest, que ficam descartados porque o contrato do estágio fixa o `DecisionTreeClassifier(random_state=42)` para reprodutibilidade.
+- **Por que a escolha:** segue rigorosamente o contrato do `README.md`, garante reprodutibilidade com sementes fixas e usa o `pyarrow` já presente no ambiente.
+- **Limitações e riscos:** `pandas` carrega o DataFrame em memória e uma árvore de decisão simples sobre amostra reduzida pode sofrer sobreajuste ou sensibilidade a poucos exemplos no conjunto de teste.
+- **O que mudaria em outro cenário:** para volumes maiores que a memória local ou pipelines distribuídos, eu avaliaria processamento particionado/Spark e análises exploratórias separadas do contrato fixo de entrega.
 
 ## DW
 (mesmos campos)
@@ -85,20 +95,3 @@ Uma entrada para cada decisão abaixo, com os mesmos campos:
 - **Por que a escolha:** fixar bookworm evita quebra de pacote ou mudança de versão do JDK entre builds; o JDK 17 atende ao Spark 3.5.1 com ferramentas completas da JVM; copiar requirements.txt antes do código aproveita o cache de camadas do Docker; e o .dockerignore mantém fora do build pastas pesadas (como aws-lab/data/) e arquivos sensíveis (.env, state e credenciais).
 - **Limitações e riscos:** JAVA_HOME está fixado para arquitetura amd64, o que exige ajuste se o container rodar em arquitetura ARM (como Apple Silicon); o run.sh ainda não cria automaticamente a pasta pai de --output nem restringe a faixa numérica de --port (1 a 65535).
 - **O que mudaria em outro cenário:** se o ambiente de execução fosse nativamente ARM64 sem emulação, eu parametrizaria ou detectaria o caminho do JDK conforme a arquitetura; se o volume de dados ou dependências mudasse, eu revisaria as regras de exclusão e camadas da imagem.
-
-## Estágio wordcount (MapReduce)
-## wordcount
-- **Problema:** contar a frequência de tokens separados por espaço em branco em `titles.txt` (10 linhas na amostra; até 250 mil títulos na escala) sem alterar maiúsculas/minúsculas, ordenando por contagem decrescente e desempate por palavra crescente, com saída CSV em UTF-8 e quebra `\n`.
-- **Escolha:** implementação em Python puro com funções explícitas para as fases do MapReduce (`map_stage`, `shuffle_sort_stage`, `reduce_stage`) acionadas via `src.cli` a partir do `run.sh`.
-- **Alternativas consideradas:** usar `collections.Counter` direto (esconderia as etapas explícitas do paradigma MapReduce) ou usar Spark RDD (exigiria subir uma JVM, o que adiciona latência inicial sem ganho para o tamanho do estágio).
-- **Por que a escolha:** deixa as três etapas do MapReduce claras e fáceis de testar localmente sem o custo de iniciar uma JVM.
-- **Limitações e riscos:** `readlines()` lê todas as linhas em memória e o agrupamento fica em memória, o que pode pressionar a RAM em volumes muito maiores; além disso, `os.makedirs` assume caminho com diretório pai.
-- **O que mudaria em outro cenário:** com milhões de títulos ou maior pressão de memória, eu migraria o processamento para leitura em fluxo ou Spark RDD e trataria caminhos sem diretório pai de forma centralizada.
-
-## NLP
-- **Problema:** classificar o sentimento (`pos`, `neg` ou `neu`) e contar os tokens (`text.split()`) de cada avaliação em `reviews.jsonl` (15 linhas na amostra, com `review_id` no formato `rev-000000000000`), ordenando por `review_id` crescente e gerando `sentiment.csv` em UTF-8 com quebra `\n`.
-- **Escolha:** classificação por léxico usando conjuntos (`set`) para positivos e negativos conforme o `README.md`, leitura linha a linha com `json.loads` ignorando linhas vazias e ordenação por `review_id` crescente.
-- **Alternativas consideradas:** usar um modelo de machine learning/NLP treinado (exige dados rotulados e mais custo/complexidade além do escopo do léxico) ou ordenar numericamente extraindo sufixo inteiro.
-- **Por que a escolha:** o léxico é determinístico, simples e direto para o contrato do estágio, e `set` garante busca em tempo médio constante por token.
-- **Limitações e riscos:** ordenação lexicográfica em `review_id` pressupõe tamanho fixo/zeros à esquerda (ex.: `rev-000000000002`), a comparação exata não normaliza maiúsculas ou pontuação (como `Excelente!` ou `não.`), e o léxico não capta ironia ou contexto.
-- **O que mudaria em outro cenário:** se o formato do `review_id` mudasse sem zeros à esquerda, eu ordenaria pela chave numérica ou formato padronizado; se o domínio exigisse contexto/nuances maiores, avaliaria um modelo treinado.

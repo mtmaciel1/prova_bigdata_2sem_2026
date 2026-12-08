@@ -27,7 +27,6 @@ RA: 6325065
   - ![Plano em fases](ia/2026-12-07_planejamento_02_fases.webp)
   - ![Alerta sobre CRLF](ia/2026-12-07_planejamento_03_crlf.webp)
 
-
 ---
 
 ## Entrada 2
@@ -40,6 +39,7 @@ RA: 6325065
 - **O que aproveitei:** As orientações sobre como extrair e resumir os dados.
 - **O que descartei:** nada
 - **Como validei:** Estruturei o planejamento por conta própria e conferi os números com `wc -l`, `grep` e o `gerar_dados.py`.
+
 ---
 
 ## Entrada 3
@@ -75,7 +75,9 @@ Me ajuda a montar o docs/planejamento.md com as 7 seções? Quero tudo informal 
 - **O que descartei:** Nada.
 - **Como validei:** Reli as seções `ml`, `nlp`, `wordcount`, `nosql`, `api` e `aws-lab/job/` no `README.md` e conferi o preview da tabela no VS Code.
 - **Registro da conversa:**
-  ![Revisão do planejamento sobre ML, NLP e cronograma](ia/2026-12-08_planejamento_05_revisao_tutor.webp)
+  - ![Revisão do planejamento sobre ML, NLP e cronograma](ia/2026-12-08_planejamento_05_revisao_tutor.webp)
+
+---
 
 ## Entrada 5
 
@@ -88,7 +90,9 @@ Me ajuda a montar o docs/planejamento.md com as 7 seções? Quero tudo informal 
 - **O que descartei:** Nada.
 - **Como validei:** Conferi visualmente o `.png` exportado e o `.excalidraw` atualizado contra a checklist do `README.md`.
 - **Registro da conversa:**
-  ![Conferência do desenho de arquitetura atualizado](ia/2026-12-08_planejamento_06_desenho.webp)
+  - ![Conferência do desenho de arquitetura atualizado](ia/2026-12-08_planejamento_06_desenho.webp)
+
+---
 
 ## Entrada 6
 
@@ -101,7 +105,7 @@ Me ajuda a montar o docs/planejamento.md com as 7 seções? Quero tudo informal 
 - **O que descartei:** Nada.
 - **Como validei:** Conferi o arquivo `docs/planejamento.md` salvo no preview do VS Code e verifiquei os arquivos alterados antes do commit.
 - **Registro da conversa:**
-  ![Revisão final do planejamento liberando o commit](ia/2026-12-08_planejamento_07_revisao_final.webp)
+  - ![Revisão final do planejamento liberando o commit](ia/2026-12-08_planejamento_07_revisao_final.webp)
 
 ---
 
@@ -117,7 +121,8 @@ Me ajuda a montar o docs/planejamento.md com as 7 seções? Quero tudo informal 
 - **O que descartei:** Nada.
 - **Como validei:** Refiz o build da imagem e conferi o comportamento de caminhos relativos a partir de outro diretório.
 - **Registro da conversa:**
-  ![Revisão do Dockerfile e do run.sh](ia/2026-12-08_ambiente_08_revisao_docker.webp)
+  - ![Revisão do Dockerfile e do run.sh](ia/2026-12-08_ambiente_08_revisao_docker.webp)
+
 ---
 
 ## Entrada 8
@@ -132,7 +137,8 @@ Me ajuda a montar o docs/planejamento.md com as 7 seções? Quero tudo informal 
 - **O que descartei:** Nada.
 - **Como validei:** Rodei o build e executei `MSYS_NO_PATHCONV=1 docker run --rm --network none -w /tmp prova-bigdata /app/run.sh wordcount --input /app/data/amostra/titles.txt --output /tmp/x.csv`.
 - **Registro da conversa:**
-  ![Erro 125/127 do Git Bash e ajustes no .dockerignore](ia/2026-12-08_ambiente_09_gitbash.webp)
+  - ![Erro 125/127 do Git Bash e ajustes no .dockerignore](ia/2026-12-08_ambiente_09_gitbash.webp)
+
 ---
 
 ## Entrada 9
@@ -147,7 +153,7 @@ Me ajuda a montar o docs/planejamento.md com as 7 seções? Quero tudo informal 
 - **O que descartei:** Nada.
 - **Como validei:** Conferi `git status` e as entradas preenchidas em `docs/DECISOES.md` e `docs/USO_DE_IA.md`.
 - **Registro da conversa:**
-  ![Validação final do ambiente](ia/2026-12-08_ambiente_10_validacao.webp)
+  - ![Validação final do ambiente](ia/2026-12-08_ambiente_10_validacao.webp)
 
 ---
 
@@ -163,8 +169,7 @@ Me ajuda a montar o docs/planejamento.md com as 7 seções? Quero tudo informal 
 - **O que descartei:** Ajustes não obrigatórios para o funcionamento imediato do estágio nesta etapa.
 - **Como validei:** Executei o teste unitário com `pytest` e conferi a saída e o formato do CSV gerado.
 - **Registro da conversa:**
-  ![Revisão do estágio wordcount](ia/2026-12-08_wordcount_11_revisao.webp)
----
+  - ![Revisão do estágio wordcount](ia/2026-12-08_wordcount_11_revisao.webp)
 
 ---
 
@@ -175,12 +180,31 @@ Me ajuda a montar o docs/planejamento.md com as 7 seções? Quero tudo informal 
 - **Etapa:** Estágio NLP (revisão e fechamento)
 - **Pergunta literal:**
   "fiz o wordcount no DECISOES.md, criei o src/nlp.py com as listas do README, liguei no src/cli.py e fiz o teste em tests/test_nlp.py. na hora de rodar o teste falhou nos empates e deu pos em vez de neu, acho que errei a condicao ali. pode revisar o que fiz e me falar o que arrumar antes de eu preencher a parte do nlp no DECISOES.md e no USO_DE_IA.md?"
-- **Resumo da resposta:** Apontou que `classify_sentiment` só tinha dois retornos e jogava empate em `pos` em vez de `neu`, e que o teste esperava `4` tokens em vez de `5` para `"sem palavras da lista aqui"`, além de orientar registrar a premissa da ordenação do `review_id` no `DECISOES.md`.
-- **O que aproveitei:** Corrigi `classify_sentiment` para retornar `pos`, `neg` e `neu`, ajustei a contagem de tokens (`5`) no `tests/test_nlp.py` e registrei a decisão e a premissa de `review_id` no `docs/DECISOES.md`.
+- **Resumo da resposta:** Apontou duas causas da falha no teste: na `classify_sentiment`, havia apenas dois retornos e a condição jogava empate (inclusive 0 a 0) em `pos` em vez de `neu`; e no `tests/test_nlp.py`, a frase `"sem palavras da lista aqui"` tem 5 tokens e não 4 como estava no valor esperado. Também orientou registrar no `DECISOES.md` a premissa de tamanho fixo na ordenação de `review_id`.
+- **O que aproveitei:** Corrigi a `classify_sentiment` para retornar `pos`, `neg` e `neu`, ajustei o esperado de tokens para `5` no `tests/test_nlp.py` e documentei a entrada do `nlp` com a premissa de ordenação do `review_id` no `docs/DECISOES.md`.
 - **O que descartei:** Nada.
-- **Como validei:** Refiz o `docker build`, rodei `pytest` no container e executei o estágio `nlp` em `data/amostra/reviews.jsonl`.
+- **Como validei:** Refiz o `docker build`, executei `pytest` no container e rodei o estágio `nlp` em `data/amostra/reviews.jsonl` com código de saída 0.
+- **Registro da conversa:**
+  - ![Revisão do estágio nlp (empate e teste)](ia/2026-12-08_nlp_12_revisao.webp)
 
 ---
+
+## Entrada 12
+
+- **Data:** 08/12/2026
+- **Ferramenta e modelo:** Claude (Anthropic), Claude Opus 5.5
+- **Etapa:** Estágio ML e organização do DECISOES.md
+- **Pergunta literal:**
+  "fiz o estagio ml em src/ml.py lendo features.parquet com pandas/pyarrow, usando train_test_split e DecisionTreeClassifier, liguei no cli.py, preenchi o ML no DECISOES.md e fiz o teste em tests/test_ml.py. rodei no container e saiu o JSON com accuracy. pode revisar?"
+- **Resumo da resposta:** Apontou que o `DecisionTreeClassifier` na linha 28 do `src/ml.py` não usava o parâmetro exigido pelo `README.md`, que o teste verificava apenas formato e reprodutibilidade sem validar a configuração do modelo, e que o `docs/DECISOES.md` estava com título duplicado de `ML`, linha de template sobrando e a entrada de `NLP` vazia. Também recomendou ajustar as seções de alternativas e limitações de `ML`.
+- **O que aproveitei:** Ajustei o `DecisionTreeClassifier(random_state=42)` no `src/ml.py`, separei `create_model()` para testar o parâmetro no `tests/test_ml.py`, reorganizei as seções `NLP` e `ML` no `docs/DECISOES.md` e revisei os textos de alternativas e limitações.
+- **O que descartei:** Nada.
+- **Como validei:** Refiz o `docker build`, executei os testes com `pytest` no container e rodei o estágio `ml` em `data/amostra/features.parquet`.
+- **Registro da conversa:**
+  - ![Revisão do estágio ml (random_state e DECISOES)](ia/2026-12-08_ml_13_revisao.webp)
+
+---
+
 ## Reflexão final
 
 (a ser escrita ao final da prova)

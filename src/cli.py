@@ -2,8 +2,6 @@ import argparse
 import sys
 from pathlib import Path
 
-from src.wordcount import run_wordcount
-
 
 def main():
     parser = argparse.ArgumentParser()
@@ -21,7 +19,27 @@ def main():
         if not args.output:
             print("Saida obrigatoria para wordcount", file=sys.stderr)
             sys.exit(1)
+        from src.wordcount import run_wordcount
+
         run_wordcount(args.input, args.output)
+        sys.exit(0)
+
+    if args.stage == "nlp":
+        if not args.output:
+            print("Saida obrigatoria para nlp", file=sys.stderr)
+            sys.exit(1)
+        from src.nlp import run_nlp
+
+        run_nlp(args.input, args.output)
+        sys.exit(0)
+
+    if args.stage == "ml":
+        if not args.output:
+            print("Saida obrigatoria para ml", file=sys.stderr)
+            sys.exit(1)
+        from src.ml import run_ml
+
+        run_ml(args.input, args.output)
         sys.exit(0)
 
     print(f"Estagio {args.stage} nao implementado ainda", file=sys.stderr)
@@ -30,12 +48,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-if args.stage == "nlp":
-        if not args.output:
-            print("Saida obrigatoria para nlp", file=sys.stderr)
-            sys.exit(1)
-        from src.nlp import run_nlp
-
-        run_nlp(args.input, args.output)
-        sys.exit(0)
