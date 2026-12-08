@@ -99,6 +99,19 @@ def main():
             sys.exit(1)
         sys.exit(0)
 
+    if args.stage == "stream":
+        if not args.output:
+            print("Saida obrigatoria para stream", file=sys.stderr)
+            sys.exit(1)
+        from src.stream import run_stream
+
+        try:
+            run_stream(args.input, args.output)
+        except Exception as exc:
+            print(str(exc), file=sys.stderr)
+            sys.exit(1)
+        sys.exit(0)
+
     print(f"Estagio {args.stage} nao implementado ainda", file=sys.stderr)
     sys.exit(1)
 

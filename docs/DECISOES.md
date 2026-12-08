@@ -40,7 +40,14 @@
 - **O que mudaria em outro cenário:** com milhões de títulos ou maior pressão de memória, eu migraria o processamento para leitura em fluxo ou Spark RDD e trataria caminhos sem diretório pai de forma centralizada.
 
 ## stream
-(mesmos campos)
+- **Problema:** consumir `events.jsonl` como fluxo de eventos (60 linhas na amostra; 5 milhões de eventos na escala), contabilizar o total acumulado por `event_type` em ordem crescente de `event_type` e gravar `event_counts.csv` (`event_type,count` em UTF-8 com quebra `\n`), encerrando com código 0 após processar os dados disponíveis.
+- **Escolha:** Spark Structured Streaming (`readStream` com `StructType` explícito, cópia do arquivo de entrada para diretório temporário monitorado com `maxFilesPerTrigger=1`, `trigger(availableNow=True)` com `query.awaitTermination()`, sink `memory` com `outputMode("complete")`, diretório de checkpoint temporário e escrita de CSV único em Python).
+- **Alternativas consideradas:**
+  - *Leitura e sink:* `spark.read.json()` em lote (não caracteriza consumo em fluxo/micro-lotes), Apache Kafka (inviável em execução offline isolada no container `--network none`), gerador Python linha a linha sem Structured Streaming (mais simples em memória, mas não exercita o modelo declarativo de streaming do Spark).
+  - *Modos de saída (`Output Modes`):* `append` (recusado pelo Spark em agregações sem janela/watermark porque uma contagem sem limite temporal nunca é considerada imutável) e `update` (emite apenas as linhas alteradas no último micro-lote e não é suportado pelo sink `memory` na tabela de compatibilidade do Structured Streaming, além de não entregar a tabela completa acumulada de uma vez).
+- **Por que a escolha:** o modo `complete` reescreve a tabela inteira de resultado acumulado a cada micro-lote, é compatível com consultas de agregação sem watermark e com o sink `memory`, e deixa o resultado final completo pronto para exportação em um único CSV após `availableNow=True`; já o checkpoint em diretório temporário isola cada execução sem poluir o repositório ou a pasta de saída.
+- **Limitações e riscos:** com um único arquivo de entrada tudo roda em um micro-lote (a menos que se particione a entrada em múltiplos arquivos com `maxFilesPerTrigger=1`), o sink `memory` materializa o estado no driver (inadequado para cardinalidade gigante de chaves) e o checkpoint temporário não persiste estado entre execuções separadas.
+- **O que mudaria em outro cenário:** em produção contínua com fonte real de eventos (como Kafka ou diretório incremental persistente), eu manteria um diretório de checkpoint durável fora da pasta de saída e usaria um sink externo persistente com trigger intervalado adequado à SLA.
 
 ## RDD
 - **Problema:** calcular a receita total (`revenue` formatada em 2 casas decimais com `f"{x:.2f}"`) apenas de eventos `purchase` por `user_id` a partir de `events.jsonl` (60 linhas na amostra; 5 milhões de eventos na escala), incluindo somente usuários com ao menos uma compra e ordenando por `user_id` numérico crescente em `revenue_by_user.csv` (UTF-8, quebra `\n`).

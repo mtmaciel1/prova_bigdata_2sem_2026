@@ -285,9 +285,23 @@ Me ajuda a montar o docs/planejamento.md com as 7 seções? Quero tudo informal 
 - **Registro da conversa:**
   ![Revisão do estágio viz](ia/2026-12-08_viz_17_revisao.webp)
 
-  ---
+---
 
-  
+## Entrada 18
+
+- **Data:** 08/12/2026
+- **Ferramenta e modelo:** Claude (Anthropic), Claude Opus 5.5
+- **Etapa:** Estágio STREAM (depuração de Output Mode e fechamento)
+- **Pergunta literal:**
+  "bati num erro no stream: deu AnalysisException falando que Append output mode nao funciona em agregacao de streaming sem watermark, e o codigo saiu 1. como resolvo isso no outputMode?"
+- **Resumo da resposta:** Explicou por que `append` falha em agregação sem watermark (as contagens podem mudar a cada micro-lote), comparou `complete` e `update` na tabela de Output Modes e compatibilidade com sinks do Structured Streaming 3.5 e orientou escolher `complete` (que reemite a tabela inteira acumulada e é compatível com o sink `memory`) e registrar a justificativa no `DECISOES.md`.
+- **O que aproveitei:** Alterei o `outputMode` para `"complete"` em `src/stream.py`, atualizei `## stream` no `docs/DECISOES.md` comparando `complete`, `update` e `append` e a compatibilidade com o sink `memory`, e registrei esta entrada no `docs/USO_DE_IA.md`.
+- **O que descartei:** Nada.
+- **Como validei:** Refiz o `docker build`, rodei `pytest` no container e executei o estágio `stream` duas vezes seguidas em `data/amostra/events.jsonl` para verificar o resultado e o comportamento do checkpoint.
+- **Registro da conversa:**
+  ![Erro do append e escolha do outputMode](ia/2026-12-08_stream_18_revisao.webp)
+---
+
 ## Reflexão Final
 
 (a ser escrita ao final da prova)
