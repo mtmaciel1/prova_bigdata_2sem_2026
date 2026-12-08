@@ -73,6 +73,19 @@ def main():
             sys.exit(1)
         sys.exit(0)
 
+    if args.stage == "dw":
+        if not args.output:
+            print("Saida obrigatoria para dw", file=sys.stderr)
+            sys.exit(1)
+        from src.dw import run_dw
+
+        try:
+            run_dw(args.input, args.output)
+        except ValueError as exc:
+            print(str(exc), file=sys.stderr)
+            sys.exit(1)
+        sys.exit(0)
+
     print(f"Estagio {args.stage} nao implementado ainda", file=sys.stderr)
     sys.exit(1)
 

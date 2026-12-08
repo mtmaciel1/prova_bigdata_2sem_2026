@@ -252,6 +252,21 @@ Me ajuda a montar o docs/planejamento.md com as 7 seções? Quero tudo informal 
   - ![Erro do Builder e orientação](ia/2026-12-08_sql_15_revisao.webp)
   - ![Fechamento do estágio sql](ia/2026-12-08_sql_15_revisao_2.webp)
 ---
+
+## Entrada 16
+
+- **Data:** 08/12/2026
+- **Ferramenta e modelo:** Claude (Anthropic), Claude Opus 5.5
+- **Etapa:** Estágio DW (revisão e fechamento)
+- **Pergunta literal:**
+  "fiz o estagio dw em src/dw.py convertendo revenue para float antes de ordenar, com desempate por category crescente e rank distinto (1..N), liguei no cli.py e fiz os testes em tests/test_dw.py. rodei o build, o pytest e o estagio na saida do sql: passaram os 11 testes, saiu codigo 0 e gerou o top_categories.csv (livros,885.52,1, eletronicos,679.58,2, moda,251.16,3). pode revisar?"
+- **Resumo da resposta:** Validou a lógica do `dw` (conversão numérica, desempate com `ascending=[False, True]`, ordenação estável com `kind="mergesort"`, corte com `head(5)`, `f"{x:.2f}"` e tratamento de cabeçalho/arquivo vazio), pediu para substituir os valores copiados da amostra no segundo teste por valores inventados, tratar categorias vazias (`NaN` -> `"nan"`), justificar o `.str.strip()`, e preencher `## DW` no `DECISOES.md` (comparando com `ROW_NUMBER()` vs `RANK()` e Python puro) e o `USO_DE_IA.md`.
+- **O que aproveitei:** Troquei o segundo teste de `tests/test_dw.py` para valores inventados, adicionei filtro contra categoria nula/vazia em `src/dw.py`, preenchi `## DW` no `docs/DECISOES.md` e registrei esta entrada no `docs/USO_DE_IA.md`.
+- **O que descartei:** Nada.
+- **Como validei:** Refiz o `docker build`, rodei `pytest` no container e executei o estágio `dw` sobre a saída do `sql`.
+- **Registro da conversa:**
+  ![Revisão do estágio dw](ia/2026-12-08_dw_16_revisao.webp)
+---
 ## Reflexão final
 
 (a ser escrita ao final da prova)

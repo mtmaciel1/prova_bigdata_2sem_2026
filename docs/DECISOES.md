@@ -83,7 +83,12 @@
 - **O que mudaria em outro cenário:** se o volume do catálogo ultrapassasse a memória local confortavelmente ou exigisse consultas concorrentes de escrita/leitura, eu avaliaria persistência em banco de documentos ou processamento distribuído, além de regra explícita de deduplicação se houvesse duplicatas de `product_id`.
 
 ## DW
-(mesmos campos)
+- **Problema:** selecionar até as 5 categorias de maior receita a partir de `revenue_by_category.csv` (3 categorias na amostra do catálogo da MercadoFacil; poucas categorias agregadas no total) e gerar `top_categories.csv` (`category,revenue,rank` em UTF-8 com quebra `\n`), ordenando por receita numérica decrescente, desempatando por `category` crescente com `rank` sequencial distinto (`1, 2, ...`) e formatando `revenue` com 2 casas decimais (`f"{x:.2f}"`).
+- **Escolha:** leitura via `pandas.read_csv` com validação explícita do cabeçalho `category,revenue`, descarte de linhas com `category` nula ou vazia antes de converter para string (`str.strip()`), conversão de `revenue` para `float` antes da ordenação (`mergesort` por `revenue_num` decrescente e `category` ascendente), corte em `.head(5)`, atribuição sequencial de `rank` a partir de `1` e escrita do CSV final via `csv.writer` com `f"{x:.2f}"` e `\n`; se não houver linhas válidas, grava apenas o cabeçalho `category,revenue,rank`.
+- **Alternativas consideradas:** Spark SQL com função de janela `ROW_NUMBER()` (padrão em Data Warehouses; já `RANK()` daria o mesmo número em empates e pularia posições, contrariando o desempate com ranks distintos), implementação em Python puro com `csv.DictReader` e `sorted()`, ou ordenar `revenue` como texto (incorreto porque `"9.50"` ficaria acima de `"10.00"`).
+- **Por que a escolha:** para uma tabela agregada pequena (uma linha por categoria), o `pandas` já está no ambiente, oferece ordenação estável com `kind="mergesort"` e facilita a conversão numérica e o fatiamento top 5 sem subir uma JVM do Spark para poucas linhas.
+- **Limitações e riscos:** o `.str.strip()` normaliza espaços nas bordas de `category` e o filtro de categoria vazia remove registros sem rótulo válido; além disso, a formatação `f"{x:.2f}"` sobre `float` mantém as aproximações binárias do ponto flutuante e o carregamento em memória só é adequado enquanto a tabela de categorias for pequena.
+- **O que mudaria em outro cenário:** se o estágio rodasse sobre tabelas dimensionais grandes ou integradas diretamente a um lakehouse/DW em SQL, eu avaliaria processamento distribuído ou consulta SQL com `ROW_NUMBER() OVER (ORDER BY revenue DESC, category ASC)`.
 
 ## visualização
 (mesmos campos)
