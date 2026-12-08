@@ -90,5 +90,4 @@ if [ -n "$OUTPUT_PATH" ]; then
   esac
 fi
 
-echo "Estagio $STAGE nao implementado ainda" >&2
-exit 1
+PYTHONPATH="$SCRIPT_DIR${PYTHONPATH:+:$PYTHONPATH}" python3 -m src.cli "$STAGE" --input "$INPUT_PATH" ${OUTPUT_PATH:+--output "$OUTPUT_PATH"} --port "$PORT"

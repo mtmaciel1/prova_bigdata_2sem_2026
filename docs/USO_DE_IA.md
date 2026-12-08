@@ -149,6 +149,22 @@ Me ajuda a montar o docs/planejamento.md com as 7 seções? Quero tudo informal 
 - **Registro da conversa:**
   ![Validação final do ambiente](ia/2026-12-08_ambiente_10_validacao.webp)
 
+---
+
+## Entrada 10
+
+- **Data:** 08/12/2026
+- **Ferramenta e modelo:** Claude (Anthropic), Claude Opus 5.5
+- **Etapa:** Estágio wordcount (revisão)
+- **Pergunta literal:**
+  "fiz o wordcount em src/wordcount.py com as etapas separadas, liguei no run.sh e rodei no container. deu codigo 0 e a saida veio assim: ..."
+- **Resumo da resposta:** Aprovou a separação das fases do MapReduce, o formato CSV com `\n` e a ordenação, apontando melhorias para caminhos sem pasta pai, import tardio no `cli.py`, separação da ordenação final, type hints/comentários e `rstrip` redundante, além de pedir teste em `tests/`, entrada no `DECISOES.md` e registro no `USO_DE_IA.md`.
+- **O que aproveitei:** Criei o teste em `tests/test_wordcount.py` e registrei a decisão do `wordcount` em `docs/DECISOES.md` e `docs/USO_DE_IA.md`.
+- **O que descartei:** Ajustes não obrigatórios para o funcionamento imediato do estágio nesta etapa.
+- **Como validei:** Executei o teste unitário com `pytest` e conferi a saída e o formato do CSV gerado.
+- **Registro da conversa:**
+  ![Revisão do estágio wordcount](ia/2026-12-08_wordcount_11_revisao.webp)
+---
 ## Reflexão final
 
 (a ser escrita ao final da prova)

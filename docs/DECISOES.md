@@ -85,3 +85,11 @@ Uma entrada para cada decisão abaixo, com os mesmos campos:
 - **Por que a escolha:** fixar bookworm evita quebra de pacote ou mudança de versão do JDK entre builds; o JDK 17 atende ao Spark 3.5.1 com ferramentas completas da JVM; copiar requirements.txt antes do código aproveita o cache de camadas do Docker; e o .dockerignore mantém fora do build pastas pesadas (como aws-lab/data/) e arquivos sensíveis (.env, state e credenciais).
 - **Limitações e riscos:** JAVA_HOME está fixado para arquitetura amd64, o que exige ajuste se o container rodar em arquitetura ARM (como Apple Silicon); o run.sh ainda não cria automaticamente a pasta pai de --output nem restringe a faixa numérica de --port (1 a 65535).
 - **O que mudaria em outro cenário:** se o ambiente de execução fosse nativamente ARM64 sem emulação, eu parametrizaria ou detectaria o caminho do JDK conforme a arquitetura; se o volume de dados ou dependências mudasse, eu revisaria as regras de exclusão e camadas da imagem.
+
+## Estágio wordcount (MapReduce)
+- **Problema:** contar a frequência de tokens separados por espaço em branco em `titles.txt` mantendo maiúsculas e minúsculas, ordenando por contagem decrescente e desempate por palavra crescente, e exportando CSV em UTF-8 com quebra `\n`.
+- **Escolha:** implementação em Python puro com funções explícitas para as fases do MapReduce (`map_stage`, `shuffle_sort_stage`, `reduce_stage`) acionadas via `src.cli` a partir do `run.sh`.
+- **Alternativas consideradas:** usar `collections.Counter` diretamente (ocultaria as etapas explícitas do paradigma MapReduce) ou usar Spark RDD (adicionaria custo de inicialização da JVM sem ganho relevante para o volume do estágio).
+- **Por que a escolha:** deixa as três etapas do MapReduce claras e fáceis de testar localmente sem subir JVM no estágio inicial.
+- **Limitações e riscos:** `readlines()` carrega todas as linhas em memória e o agrupamento em memória pode exigir streaming ou processamento distribuído se o volume crescer muito além da amostra; `os.makedirs` também assume caminho com diretório pai.
+- **O que mudaria em outro cenário:** com milhões de títulos ou maior pressão de memória, eu migraria o processamento para leitura em fluxo ou Spark RDD e trataria caminhos sem diretório pai de forma centralizada.
