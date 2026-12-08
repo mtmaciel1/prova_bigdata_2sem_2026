@@ -1,0 +1,6 @@
+labrole_arn = "arn:aws:iam::000000000000:role/LabRole"
+bucket_nome = "mercadofacil-bigdata-6325065-exemplo"
+tags = {
+  Projeto = "mercadofacil-bigdata"
+  Curso   = "unifaat-6325065"
+}
