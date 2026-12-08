@@ -165,6 +165,22 @@ Me ajuda a montar o docs/planejamento.md com as 7 seções? Quero tudo informal 
 - **Registro da conversa:**
   ![Revisão do estágio wordcount](ia/2026-12-08_wordcount_11_revisao.webp)
 ---
+
+---
+
+## Entrada 11
+
+- **Data:** 08/12/2026
+- **Ferramenta e modelo:** Claude (Anthropic), Claude Opus 5.5
+- **Etapa:** Estágio NLP (revisão e fechamento)
+- **Pergunta literal:**
+  "fiz o wordcount no DECISOES.md, criei o src/nlp.py com as listas do README, liguei no src/cli.py e fiz o teste em tests/test_nlp.py. na hora de rodar o teste falhou nos empates e deu pos em vez de neu, acho que errei a condicao ali. pode revisar o que fiz e me falar o que arrumar antes de eu preencher a parte do nlp no DECISOES.md e no USO_DE_IA.md?"
+- **Resumo da resposta:** Apontou que `classify_sentiment` só tinha dois retornos e jogava empate em `pos` em vez de `neu`, e que o teste esperava `4` tokens em vez de `5` para `"sem palavras da lista aqui"`, além de orientar registrar a premissa da ordenação do `review_id` no `DECISOES.md`.
+- **O que aproveitei:** Corrigi `classify_sentiment` para retornar `pos`, `neg` e `neu`, ajustei a contagem de tokens (`5`) no `tests/test_nlp.py` e registrei a decisão e a premissa de `review_id` no `docs/DECISOES.md`.
+- **O que descartei:** Nada.
+- **Como validei:** Refiz o `docker build`, rodei `pytest` no container e executei o estágio `nlp` em `data/amostra/reviews.jsonl`.
+
+---
 ## Reflexão final
 
 (a ser escrita ao final da prova)

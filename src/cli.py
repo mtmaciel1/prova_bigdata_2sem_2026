@@ -30,3 +30,12 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+if args.stage == "nlp":
+        if not args.output:
+            print("Saida obrigatoria para nlp", file=sys.stderr)
+            sys.exit(1)
+        from src.nlp import run_nlp
+
+        run_nlp(args.input, args.output)
+        sys.exit(0)

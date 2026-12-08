@@ -87,9 +87,18 @@ Uma entrada para cada decisão abaixo, com os mesmos campos:
 - **O que mudaria em outro cenário:** se o ambiente de execução fosse nativamente ARM64 sem emulação, eu parametrizaria ou detectaria o caminho do JDK conforme a arquitetura; se o volume de dados ou dependências mudasse, eu revisaria as regras de exclusão e camadas da imagem.
 
 ## Estágio wordcount (MapReduce)
-- **Problema:** contar a frequência de tokens separados por espaço em branco em `titles.txt` mantendo maiúsculas e minúsculas, ordenando por contagem decrescente e desempate por palavra crescente, e exportando CSV em UTF-8 com quebra `\n`.
+## wordcount
+- **Problema:** contar a frequência de tokens separados por espaço em branco em `titles.txt` (10 linhas na amostra; até 250 mil títulos na escala) sem alterar maiúsculas/minúsculas, ordenando por contagem decrescente e desempate por palavra crescente, com saída CSV em UTF-8 e quebra `\n`.
 - **Escolha:** implementação em Python puro com funções explícitas para as fases do MapReduce (`map_stage`, `shuffle_sort_stage`, `reduce_stage`) acionadas via `src.cli` a partir do `run.sh`.
-- **Alternativas consideradas:** usar `collections.Counter` diretamente (ocultaria as etapas explícitas do paradigma MapReduce) ou usar Spark RDD (adicionaria custo de inicialização da JVM sem ganho relevante para o volume do estágio).
-- **Por que a escolha:** deixa as três etapas do MapReduce claras e fáceis de testar localmente sem subir JVM no estágio inicial.
-- **Limitações e riscos:** `readlines()` carrega todas as linhas em memória e o agrupamento em memória pode exigir streaming ou processamento distribuído se o volume crescer muito além da amostra; `os.makedirs` também assume caminho com diretório pai.
+- **Alternativas consideradas:** usar `collections.Counter` direto (esconderia as etapas explícitas do paradigma MapReduce) ou usar Spark RDD (exigiria subir uma JVM, o que adiciona latência inicial sem ganho para o tamanho do estágio).
+- **Por que a escolha:** deixa as três etapas do MapReduce claras e fáceis de testar localmente sem o custo de iniciar uma JVM.
+- **Limitações e riscos:** `readlines()` lê todas as linhas em memória e o agrupamento fica em memória, o que pode pressionar a RAM em volumes muito maiores; além disso, `os.makedirs` assume caminho com diretório pai.
 - **O que mudaria em outro cenário:** com milhões de títulos ou maior pressão de memória, eu migraria o processamento para leitura em fluxo ou Spark RDD e trataria caminhos sem diretório pai de forma centralizada.
+
+## NLP
+- **Problema:** classificar o sentimento (`pos`, `neg` ou `neu`) e contar os tokens (`text.split()`) de cada avaliação em `reviews.jsonl` (15 linhas na amostra, com `review_id` no formato `rev-000000000000`), ordenando por `review_id` crescente e gerando `sentiment.csv` em UTF-8 com quebra `\n`.
+- **Escolha:** classificação por léxico usando conjuntos (`set`) para positivos e negativos conforme o `README.md`, leitura linha a linha com `json.loads` ignorando linhas vazias e ordenação por `review_id` crescente.
+- **Alternativas consideradas:** usar um modelo de machine learning/NLP treinado (exige dados rotulados e mais custo/complexidade além do escopo do léxico) ou ordenar numericamente extraindo sufixo inteiro.
+- **Por que a escolha:** o léxico é determinístico, simples e direto para o contrato do estágio, e `set` garante busca em tempo médio constante por token.
+- **Limitações e riscos:** ordenação lexicográfica em `review_id` pressupõe tamanho fixo/zeros à esquerda (ex.: `rev-000000000002`), a comparação exata não normaliza maiúsculas ou pontuação (como `Excelente!` ou `não.`), e o léxico não capta ironia ou contexto.
+- **O que mudaria em outro cenário:** se o formato do `review_id` mudasse sem zeros à esquerda, eu ordenaria pela chave numérica ou formato padronizado; se o domínio exigisse contexto/nuances maiores, avaliaria um modelo treinado.
