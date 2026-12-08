@@ -320,10 +320,6 @@ Me ajuda a montar o docs/planejamento.md com as 7 seções? Quero tudo informal 
   ![Revisao final do pipeline e pendencia no DECISOES.md](ia/2026-12-08_pipeline_19_revisao_final.webp)
 ---
 
----
-
----
-
 ## Entrada 20
 
 - **Data:** 08/12/2026
@@ -337,6 +333,23 @@ Me ajuda a montar o docs/planejamento.md com as 7 seções? Quero tudo informal 
 - **Registro da conversa:**
   ![Revisão da API e diferenças face ao contrato do README](ia/2026-12-08_api_20_revisao.webp)
 ---
+
+## Entrada 21
+
+- **Data:** 08/12/2026
+- **Ferramenta e modelo:** Claude (Anthropic), Claude Opus 5.5
+- **Etapa:** Job Silver / Gold (`aws-lab/job/etl_silver_gold.py`) e teste com lote sujo
+- **Pergunta literal:**
+  "rodei o script via spark-submit --master "local[*]" no container montando aws-lab e apontando pros arquivos em aws-lab/data/pequeno. bateu 1000 eventos (1000 silver, 0 quarentena) e 50 produtos (50 silver, 0 quarentena), e gerou as duas tabelas na gold (receita_por_categoria e conversao_produto_categoria). ve o que precisa ajustar antes de eu testar com dados sujos e anotar no DECISOES.md e USO_DE_IA.md?"
+- **Resumo da resposta:** Apontou quatro pontos críticos antes do teste com dados sujos (leitura de `products` com `collect_list` + `.first()`, regra de schema sem efeito com `from_json`, perda de valores originais/`raw_line` na quarentena e produtos inválidos sumindo sem entrar na quarentena nem na conservação), além de pontos médios (`spark.sql.session.timeZone`, diferença de arredondamento do `F.round` em relação a `f"{x:.2f}"`, `.cache()`, `raise` no lugar de `assert`, linhas em branco e distinção entre problema de schema do arquivo vs. registro).
+- **O que aproveitei:** Leitura de `products.json` com `multiLine`, schema inferido por arquivo vs. validação por registro, preservação de valores originais e `raw_line` na quarentena, envio de produtos inválidos para a quarentena com conferência de conservação via `raise RuntimeError`, `spark.sql.session.timeZone = UTC`, `.cache()` e script de evidência local (`aws-lab/scripts/rodar_evidencia_local.sh`).
+- **O que descartei:** Nada.
+- **Como validei:** Executei o job no container Docker com `aws-lab/data/pequeno` (`1000 = 1000 + 0` e `50 = 50 + 0`) e com o lote sujo completo via `aws-lab/scripts/rodar_evidencia_local.sh` (`EVENTS -> raw=6, silver=2, quarentena=4` e `PRODUCTS -> raw=5, silver=3, quarentena=2`).
+- **Registro da conversa:**
+  - ![Revisão do job: products, schema, quarentena e conservação](ia/2026-12-08_job_21_revisao.webp)
+  - ![Revisão do job: schema por arquivo, lote sujo e evidência](ia/2026-12-08_job_21_revisao_2.webp)
+---
+
 
 ## Reflexão Final
 

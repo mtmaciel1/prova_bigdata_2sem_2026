@@ -40,3 +40,9 @@ Regras de validacao
 | R10 | price (products) | Nulo, nao numerico, NaN ou <= 0 | preco_invalido | Evita preco invalido no catalogo usado nas analises |
 
 | R11 | product_id (products) | Duplicado apos validacao individual; perde no desempate (price maior, depois title ascendente) | product_id_duplicado | Mantem um unico registro por produto de forma deterministica |
+
+Schema do arquivo vs. registro: Falta de coluna obrigatória em nenhum registro do arquivo (schema inferido sem a coluna) indica mudança de formato/fonte e aborta o job com erro (ValueError). Já a ausência do campo em apenas alguns registros segue para a quarentena com o campo nulo/motivo correspondente.
+
+Linhas em branco em events.jsonl: Linhas vazias ou só com espaços são descartadas antes da validação e da contagem; a conservação (raw == silver + quarentena) vale sobre as linhas não vazias.
+
+Quarentena e desempates: Registros rejeitados preservam os valores originais/texto bruto (raw_line quando disponível) e o motivo (;). Duplicados mantêm 1 registro na Silver pelos critérios definidos e enviam os demais para a quarentena.
