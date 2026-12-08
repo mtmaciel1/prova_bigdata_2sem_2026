@@ -234,7 +234,24 @@ Me ajuda a montar o docs/planejamento.md com as 7 seções? Quero tudo informal 
 - **Como validei:** Rodei o comando Python com `Decimal(10.005)` no container, refiz o `docker build`, executei `pytest` no container (6 passed) e rodei o estágio `rdd` em `data/amostra/events.jsonl`.
 - **Registro da conversa:**
   - ![Revisão do estágio RDD](ia/2026-12-08_rdd_14_revisao.webp)
+  - ![Correção do arredondamento de 10.005](ia/2026-12-08_rdd_14_revisao_2.webp)
+---
 
+## Entrada 15
+
+- **Data:** 08/12/2026
+- **Ferramenta e modelo:** Claude (Anthropic), Claude Opus 5.5
+- **Etapa:** Estágio SQL (revisão e fechamento)
+- **Pergunta literal:**
+  "fiz o estagio sql em src/sql.py usando SparkSession e spark.sql usando INNER JOIN e aliases, liguei no cli.py, preenchi o SQL no DECISOES.md e fiz os testes em tests/test_sql.py. rodei o build e o pytest no container: 7 passaram, mas falhou test_sql_join_filtro_preco_evento_e_ordenacao e o ./run.sh sql saiu com codigo 1 dando AttributeError: 'Builder' object has no attribute 'sparkContext' na linha 12 do src/sql.py. pode me orientar antes de eu mexer?"
+- **Resumo da resposta:** Explicou que `SparkSession.builder` não possui método `.sparkContext(sc)`, orientou instanciar `SparkSession(sc)` diretamente a partir do `SparkContext` já criado e pediu para decidir e registrar no `DECISOES.md` a manutenção ou remoção de `AND p.category IS NOT NULL`.
+- **O que aproveitei:** Alterei `get_spark_session` para usar `SparkSession(sc)`, decidi manter `AND p.category IS NOT NULL` para não emitir categoria nula e registrei essa regra no `docs/DECISOES.md`.
+- **O que descartei:** Nada.
+- **Como validei:** Refiz o `docker build`, rodei `pytest` no container (8 passed) e executei o estágio `sql` em `data/amostra`.
+- **Registro da conversa:**
+  - ![Erro do Builder e orientação](ia/2026-12-08_sql_15_revisao.webp)
+  - ![Fechamento do estágio sql](ia/2026-12-08_sql_15_revisao_2.webp)
+---
 ## Reflexão final
 
 (a ser escrita ao final da prova)

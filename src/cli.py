@@ -60,6 +60,19 @@ def main():
         run_rdd(args.input, args.output)
         sys.exit(0)
 
+    if args.stage == "sql":
+        if not args.output:
+            print("Saida obrigatoria para sql", file=sys.stderr)
+            sys.exit(1)
+        from src.sql import run_sql
+
+        try:
+            run_sql(args.input, args.output)
+        except FileNotFoundError as exc:
+            print(str(exc), file=sys.stderr)
+            sys.exit(1)
+        sys.exit(0)
+
     print(f"Estagio {args.stage} nao implementado ainda", file=sys.stderr)
     sys.exit(1)
 

@@ -51,7 +51,12 @@
 - **O que mudaria em outro cenário:** se a quantidade de usuários agregados fosse muito alta para caber no driver ou se o destino fosse um lakehouse particionado, eu avaliaria escrita particionada e tipos decimais exatos (`Decimal`) conforme os requisitos do estágio.
 
 ## SQL
-(mesmos campos)
+- **Problema:** calcular a receita total (`revenue` formatada em 2 casas decimais com `f"{x:.2f}"`) por `category` a partir de `events.parquet` (60 linhas na amostra; 5 milhões de eventos na escala) e `products.parquet` (10 produtos na amostra; 250.000 produtos na escala), filtrando apenas eventos `purchase` e ordenando por `category` crescente em `revenue_by_category.csv` (UTF-8, quebra `\n`).
+- **Escolha:** `SparkSession(sc)` reaproveitando a configuração local do `SparkContext`, registro de `events` e `products` com `createOrReplaceTempView`, consulta em `spark.sql` usando `INNER JOIN` por `product_id`, aliases explícitos (`e.price` vs `p.price`), `WHERE e.event_type = 'purchase' AND p.category IS NOT NULL`, `GROUP BY p.category` e `ORDER BY p.category ASC`, com escrita de arquivo único via Python.
+- **Alternativas consideradas:** encadear chamadas da API de DataFrame (`df.join(...).filter(...).groupBy(...).orderBy(...)`) sem consulta SQL explícita, usar `LEFT JOIN` para eventos sem correspondência em `products` (que não teriam categoria válida no catálogo), ou omitir `p.category IS NOT NULL` (o que permitiria categoria nula na saída).
+- **Por que a escolha:** atende diretamente à competência de expressar a agregação em SQL no Spark, deixa explícito que a receita vem do preço praticado no evento (`e.price`) e não do catálogo (`p.price`), evita categoria nula na saída e garante arquivo único no formato exato do contrato.
+- **Limitações e riscos:** o `INNER JOIN` exclui compras cujo `product_id` não exista em `products.parquet`, o filtro `p.category IS NOT NULL` descarta eventuais compras de produtos sem categoria, a formatação `f"{revenue:.2f}"` usa ponto flutuante binário (`float`) e o `collect()` assume que o número de categorias cabe com folga na memória do driver.
+- **O que mudaria em outro cenário:** se houvesse necessidade de auditar eventos órfãos de catálogo ou produtos sem categoria, eu geraria uma métrica ou quarentena separada; para saídas de alta cardinalidade, avaliaria escrita particionada.
 
 ## NLP
 - **Problema:** classificar o sentimento (`pos`, `neg` ou `neu`) e contar os tokens (`text.split()`) de cada avaliação em `reviews.jsonl` (15 linhas na amostra, com `review_id` no formato `rev-000000000000`), ordenando por `review_id` crescente e gerando `sentiment.csv` em UTF-8 com quebra `\n`.
