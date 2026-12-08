@@ -300,6 +300,24 @@ Me ajuda a montar o docs/planejamento.md com as 7 seções? Quero tudo informal 
 - **Como validei:** Refiz o `docker build`, rodei `pytest` no container e executei o estágio `stream` duas vezes seguidas em `data/amostra/events.jsonl` para verificar o resultado e o comportamento do checkpoint.
 - **Registro da conversa:**
   ![Erro do append e escolha do outputMode](ia/2026-12-08_stream_18_revisao.webp)
+
+---
+
+## Entrada 19
+
+- **Data:** 08/12/2026
+- **Ferramenta e modelo:** Claude (Anthropic), Claude Opus 5.5
+- **Etapa:** Estágio PIPELINE (implementação, depuração, testes e revisão final)
+- **Pergunta literal:** *Ver prints anexos da conversa.*
+- **Resumo da resposta:** Apontou o bug que zerava `sentiment_counts` (leitor procurava coluna `count`/JSON em vez de contar linha a linha a coluna `sentiment` do CSV do `nlp`) e o uso de formatos extras inexistentes nos leitores; indicou usar `--modo amostra --seed ... --saida ... --volume ...` e `capture_output=True` no `subprocess` do teste com `gerar_dados.py`; identificou que `src/pipeline.py` havia sido sobrescrito com código de teste (recuperável via Timeline do VS Code) e que `.build.swp` devia ser removido; e aprovou o commit (`328c96d`), pedindo apenas o preenchimento de `## pipeline integrado` no `DECISOES.md`.
+- **O que aproveitei:** Contagem linha a linha de `sentiment_counts` com as três chaves sempre presentes, simplificação dos leitores, validação inicial completa dos arquivos, argumentos corretos do `gerar_dados.py` no teste real, recuperação do `src/pipeline.py`, remoção do `.build.swp` e documentação das decisões em `DECISOES.md`.
+- **O que descartei:** Nada.
+- **Como validei:** Rodei `docker build`, `pytest` no container e `./run.sh pipeline` na amostra, fiz o commit (`328c96d`) e registrei a revisão final.
+- **Registro da conversa:**
+  ![Bug do sentiment_counts e leitores no pipeline](ia/2026-12-08_pipeline_19_sentiment.webp)
+  ![Argumentos do gerar_dados.py e capture_output no teste](ia/2026-12-08_pipeline_19_gerador.webp)
+  ![ImportError e recuperacao do src/pipeline.py via Timeline](ia/2026-12-08_pipeline_19_importerror.webp)
+  ![Revisao final do pipeline e pendencia no DECISOES.md](ia/2026-12-08_pipeline_19_revisao_final.webp)
 ---
 
 ## Reflexão Final

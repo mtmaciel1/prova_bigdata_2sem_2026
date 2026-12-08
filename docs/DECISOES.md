@@ -106,7 +106,15 @@
 - **O que mudaria em outro cenário:** se o conjunto de visualização crescesse ou alimentasse um BI diretamente sobre tabelas analíticas em nuvem, eu moveria o cálculo para a camada semântica/SQL do DW ou BI mantendo a mesma regra de denominador e arredondamento.
 
 ## pipeline integrado
-(mesmos campos)
+- **Problema:** orquestrar os estágios anteriores a partir de um diretório de entrada bruto (`data/amostra`) e gravar um único arquivo `pipeline_summary.json` em UTF-8 com chaves ordenadas (`sort_keys=True`) contendo exatamente `event_counts`, `products_por_categoria`, `usuarios_com_receita`, `categorias_ranqueadas`, `top_category`, `ml_accuracy` e `sentiment_counts`, falhando com código diferente de zero se faltar algum arquivo obrigatório.
+- **Escolha:** chamar diretamente as funções `run_*` (`run_stream`, `run_nosql`, `run_rdd`, `run_sql`, `run_dw`, `run_ml` e `run_nlp`) no mesmo processo; gravar todos os artefatos intermediários em um diretório temporário (`tempfile.TemporaryDirectory`) mantendo `--output` exclusivo para `pipeline_summary.json`; não executar `wordcount` e `viz`; definir `top_category` como `null` (`None` em Python) quando não houver categorias ranqueadas; e validar todos os arquivos obrigatórios logo no início (`events.jsonl`, `events.parquet`, `products.json`, `products.parquet`, `features.parquet` e `reviews.jsonl`).
+- **Alternativas consideradas:**
+  - *Subprocessos (`./run.sh` ou `python -m src.cli`):* descartado na chamada interna porque adiciona o custo de subir novo interpretador Python e nova JVM/Spark a cada estágio, além de exigir parsing de saída/códigos de retorno por etapa.
+  - *Incluir `wordcount` e `viz`:* descartado porque o resumo final (`pipeline_summary.json`) não consome nenhuma saída desses estágios, então executá-los só desperdiçaria tempo e processamento.
+  - *`top_category` vazio ou string vazia quando sem categorias:* descartado em favor de `null` (`None`), que representa explicitamente a ausência de categoria líder sem confundir com um nome de categoria real.
+- **Por que a escolha:** chamar as funções `run_*` evita overhead repetido de processos e permite ler os resultados tipados em memória/arquivos temporários; usar pasta temporária mantém `--output` limpo com um único arquivo; omitir `wordcount` e `viz` mantém o pipeline focado no que alimenta o contrato; e `null` deixa claro quando não há ranking.
+- **Limitações e riscos:** executar vários estágios Spark em sequência dentro do mesmo processo faz o Spark ser iniciado e encerrado repetidamente (quando há `stop()` no `finally`), gerando custo de tempo de inicialização/encerramento da JVM e exigindo cuidado para que o encerramento de um estágio não afete a sessão do próximo; além disso, os leitores esperam os formatos exatos produzidos pelos estágios reais.
+- **O que mudaria em outro cenário:** em um pipeline maior ou em produção distribuída, eu avaliaria reutilizar ou isolar melhor o ciclo de vida das sessões/jobs e separar etapas independentes em tarefas orquestradas com retries e observabilidade por estágio.
 
 ## api
 (mesmos campos)
