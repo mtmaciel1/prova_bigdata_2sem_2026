@@ -1,5 +1,0 @@
-
-## Parte C — Uso de IA no Lab AWS (`aws-lab/nuvem.md`)
-
-- **Etapas apoiadas por IA:** estruturação das 4 seções de `aws-lab/nuvem.md` (reprodução, custo/dimensionamento, organização física e IAM de menor privilégio), organização dos cálculos de extrapolação a partir das medições reais (`938,7 MiB` na `raw`, `623,7 MiB` em `events.jsonl`, `1.109 s` com `2` DPUs na `G.1X`), redação da análise de *partition pruning* / formato colunar (`0,94 KB` e `580 ms` na `silver` particionada por `dt`) e elaboração da matriz/política JSON de IAM de menor privilégio (restringindo ações `s3:GetObject`, `s3:PutObject`, `s3:DeleteObject`, `s3:ListBucket` por prefixo `raw/*`, `jobs/*`, `silver/*`, `gold/*`, `quarentena/*`, `athena-results/*`, permissões do Glue Catalog e logs do CloudWatch).
-- **Validação e autoria:** todos os comandos, métricas, capturas de tela (com Account ID mascarado) e premissas foram conferidos com os logs reais da execução no AWS Academy Learner Lab (`us-east-1`), ajustando o que foi necessário antes do encerramento da sessão.
