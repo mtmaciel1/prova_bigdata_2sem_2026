@@ -16,6 +16,7 @@
 - **Justificativa do gráfico:** em vez de repetir a mesma leitura de escala em gráfico de pizza (que perde precisão comparativa entre fatias), barras horizontais ordenadas evidenciam o peso relativo de cada categoria e a concentração nas líderes.
 - **Imagem:** ![Concentração da receita por categoria](img/participacao_receita.png)
 
+
 ## Como Reproduzir
 
 O `matplotlib` e o `pandas` não estão no `requirements.txt` do container, então a geração dos PNGs é feita no Python local fora do container (após instalar `pip install matplotlib pandas`). **Execute os comandos abaixo a partir da raiz do repositório**, pois o script usa os caminhos relativos `saida/` e `docs/img/`.
@@ -26,4 +27,10 @@ O `matplotlib` e o `pandas` não estão no `requirements.txt` do container, ent�
 docker build -t prova-bigdata .
 mkdir -p saida
 MSYS_NO_PATHCONV=1 docker run --rm --network none -v "$(pwd -W)/saida:/saida" prova-bigdata bash -c "/app/run.sh sql --input /app/data/amostra --output /saida/revenue_by_category.csv && /app/run.sh dw --input /saida/revenue_by_category.csv --output /saida/top_categories.csv && /app/run.sh viz --input /saida/top_categories.csv --output /saida/dashboard_dataset.csv"
+```
+
+2. Na raiz do repositório, gerar os PNGs em `docs/img/` no Python local:
+
+```bash
 python scripts/graficos.py
+```

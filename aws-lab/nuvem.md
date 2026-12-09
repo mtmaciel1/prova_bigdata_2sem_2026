@@ -4,7 +4,7 @@
 
 ### Sequência de comandos executados (região `us-east-1`)
 ```bash
-docker compose run --rm app python3 gerar_dados.py --modo escala --seed 42 --saida dados_escala
+MSYS_NO_PATHCONV=1 docker run --rm -v "$(pwd -W)/aws-lab/data/escala:/app/saida" prova-bigdata /app/run.sh gerar --saida /app/saida/escala
 export AWS_DEFAULT_REGION=us-east-1
 date && aws sts get-caller-identity
 cd ~/prova_bigdata_2sem_2026/aws-lab/infra
@@ -12,7 +12,7 @@ cp terraform.tfvars.example terraform.tfvars
 terraform init
 date && terraform apply -auto-approve
 cd ~/prova_bigdata_2sem_2026
-date && bash aws-lab/scripts/upload_raw.sh
+date && bash aws-lab/scripts/upload_raw.sh aws-lab/data/escala
 aws s3 ls s3://mercadofacil-bigdata-6325065-2026/raw/ --recursive --human-readable --summarize
 date && aws glue start-job-run --job-name mercadofacil-etl-silver-gold
 aws glue get-job-runs --job-name mercadofacil-etl-silver-gold --query "JobRuns[0].[JobRunState,ExecutionTime,StartedOn,CompletedOn]"
@@ -20,7 +20,7 @@ date && aws glue start-crawler --name mercadofacil-gold-crawler
 aws glue get-crawler --name mercadofacil-gold-crawler --query "Crawler.[State,LastCrawl.Status]"
 cd ~/prova_bigdata_2sem_2026/aws-lab/infra
 date && terraform destroy -auto-approve
-eof
+```
 
 Comandos executados no console do Amazon Athena (workgroup `mercadofacil-wg`, banco `mercadofacil_gold_6325065`):
 
@@ -39,6 +39,7 @@ LOCATION 's3://mercadofacil-bigdata-6325065-2026/silver/events/';
 MSCK REPAIR TABLE mercadofacil_gold_6325065.silver_events_parquet;
 
 SELECT * FROM "mercadofacil_gold_6325065"."receita_por_categoria" LIMIT 20;
+```
 Justificativa de terraform_data + AWS CLI no lugar de aws_s3_bucket
 No AWS Academy Learner Lab, o recurso declarativo aws_s3_bucket é bloqueado pelas restrições do ambiente, enquanto comandos da AWS CLI (aws s3api / aws s3 / aws s3 rb) funcionam dentro das permissões da LabRole (inclusive a configuração de public access block no bucket.tf). O uso de terraform_data com AWS CLI mantém o provisionamento e a limpeza do bucket integrados ao ciclo do Terraform sem falhar no apply ou no destroy.
 
@@ -126,7 +127,9 @@ A consulta sobre `raw/events.jsonl` sem partição não foi concluída antes do 
             "athena-results/*"
           ]
         }
+```
       }
+```
     },
     {
       "Effect": "Allow",
@@ -186,5 +189,7 @@ A consulta sobre `raw/events.jsonl` sem partição não foi concluída antes do 
         "arn:aws:logs:us-east-1:<ACCOUNT_ID>:log-group:/aws-glue/crawlers*:log-stream:*"
       ]
     }
+```
   ]
 }
+```

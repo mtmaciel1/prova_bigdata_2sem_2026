@@ -350,14 +350,21 @@ Me ajuda a montar o docs/planejamento.md com as 7 seções? Quero tudo informal 
   - ![Revisão do job: schema por arquivo, lote sujo e evidência](ia/2026-12-08_job_21_revisao_2.webp)
 ---
 
+## Entrada 22
 
-## Reflexão Final
-
-(a ser escrita ao final da prova)
+- **Data:** 08/12/2026
+- **Ferramenta e modelo:** Claude (Anthropic), Claude Opus 5.5
+- **Etapa:** Visualização (`docs/visualizacao.md`, `scripts/graficos.py`) e documentação da API (`docs/api.md`)
+- **Pergunta literal:** onde encontro o `dashboard_dataset.csv` depois de rodar o container e como fechar os gráficos e a documentação da API para a entrega?
+- **Resumo da resposta:** Explicou que o `docker run --rm` apaga os arquivos internos do container se não houver volume montado em `saida/`, orientou rodar `matplotlib` e `pandas` no Python local fora do container, e revisou os dois gráficos de visualização junto com os testes reais da API.
+- **O que aproveitei:** Montagem de volume (`-v "$(pwd -W)/saida:/saida"`) para persistir os CSVs e JSONs, geração dos PNGs localmente via `scripts/graficos.py` e registro das respostas reais de `curl` em `docs/api.md`.
+- **O que descartei:** Trocar o segundo gráfico para outra métrica — mantive o `pct_share` em barras horizontais ordenadas para mostrar a concentração da receita nas maiores categorias.
+- **Como validei:** Conferi os arquivos gerados em `saida/`, executei `python scripts/graficos.py` verificando as imagens em `docs/img/` e testei todos os endpoints da API com `curl -i`.
+---
 
 ## Parte C — Uso de IA no Lab AWS (`aws-lab/nuvem.md`)
 
-- **Etapas apoiadas por IA:** estruturação das 4 seções de `aws-lab/nuvem.md` (reprodução, custo/dimensionamento, organização física e IAM de menor privilégio), organização dos cálculos de extrapolação a partir das medições reais (`938,7 MiB` na `raw`, `623,7 MiB` em `events.jsonl`, `1.109 s` com `2` DPUs na `G.1X`), redação da análise de *partition pruning* / formato colunar (`0,94 KB` e `580 ms` na `silver` particionada por `dt`) e elaboração da matriz/política JSON de IAM de menor privilégio (restringindo ações `s3:GetObject`, `s3:PutObject`, `s3:DeleteObject`, `s3:ListBucket` por prefixo `raw/*`, `jobs/*`, `silver/*`, `gold/*`, `quarentena/*`, `athena-results/*`, permissões do Glue Catalog e logs do CloudWatch).
+- **Etapas apoiadas por IA:** estruturação das 4 seções de `aws-lab/nuvem.md` (reprodução, custo/dimensionamento, organização física e IAM de menor privilégio), organização dos cálculos de extrapolação a partir das medições reais (`938,7 MiB` na `raw`, `623,7 MiB` em `events.jsonl`, `1.109 s` com `2` DPUs na `G.1X`).
 - **Validação e autoria:** todos os comandos, métricas, capturas de tela (com Account ID mascarado) e premissas foram conferidos com os logs reais da execução no AWS Academy Learner Lab (`us-east-1`), ajustando o que foi necessário antes do encerramento da sessão.
 
 ## Revisão estrutural e ajustes no `aws-lab/nuvem.md` e `docs/analise.md`
@@ -365,3 +372,7 @@ Me ajuda a montar o docs/planejamento.md com as 7 seções? Quero tudo informal 
 * **Ferramenta:** Claude (conversa de revisão técnica).
 * **Uso:** orientação sobre a estrutura das 4 seções obrigatórias de `aws-lab/nuvem.md`, revisão de inconsistências factuais (nome do job `mercadofacil-etl-silver-gold`, justificativa do bloqueio de `aws_s3_bucket`, escopo das bases processadas na extrapolação, colunas `ts` e `dt` da `silver` e permissões de IAM para `gold/*`, `quarentena/*` e `log-stream`) e organização dos tópicos exigidos em `docs/analise.md`.
 * **Validação:** todos os comandos, números e arquivos foram executados e conferidos diretamente no ambiente local e no AWS Academy Learner Lab.
+
+## Reflexão Final
+
+O apoio da IA acelerou bastante a revisão de contratos, o diagnóstico de erros de ambiente (como CRLF no Windows, permissões do AWS Academy Learner Lab e isolamento de rede no Docker) e a organização dos testes automatizados. Por outro lado, em alguns momentos a ferramenta sugeriu caminhos ou rotas que fugiam do contrato estrito do README ou que não existiam no ambiente, exigindo conferência linha a linha. Sempre que houve divergência, priorizei o que estava especificado no enunciado e validado pelos testes reais no container e na AWS. Com isso, consolidei na prática o fluxo completo de engenharia de dados ponta a ponta — da ingestão e quarentena na camada silver até o catálogo no Glue, consultas no Athena e entrega via API HTTP.
