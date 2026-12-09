@@ -1,2 +1,0 @@
-
-- **Visualização e geração de saídas em volume montado:** orientação para encadear os estágios `sql`, `dw` e `viz` com volume montado em `saida/` (`-v "$(pwd -W)/saida:/saida"`) para persistir `revenue_by_category.csv`, `top_categories.csv` e `dashboard_dataset.csv`, e gerar os gráficos em `docs/img/` via `scripts/graficos.py` no Python local (`matplotlib` e `pandas`), já que o `matplotlib` não consta no `requirements.txt` do container.
