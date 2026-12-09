@@ -78,3 +78,9 @@ e quem consome no fim é `Usuário / analista` pela `API` e pelo `Athena (SQL)`.
 | Sessão 6 | Rodar `aws-lab/job/` localmente (disco), Terraform (3 h) e AWS: S3, Glue (`--volume` pequeno depois completo), Crawler, Athena e `terraform destroy` ao fim da sessão (4 h) | 7 a 9 h |
 | Sessão 7 | Testes, evidências, `docs/` e revisão final | 3 a 4 h |
 | Entrega (PR) | Abertura e conferência do PR de entrega | Até o prazo oficial (09/12) |
+## O que mudou
+
+- **Camada silver e regras de negócio:** revisão da regra de diferença de preço na camada `silver` (alinhando o tratamento de divergências/valores antes das agregações analíticas e do DW) e consolidação das saídas por categoria (`revenue_by_category.csv`, `top_categories.csv`, `dashboard_dataset.csv` e `pipeline_summary.json`).
+- **Execução reprodutível com volume montado:** geração persistida dos artefatos em `saida/` via Docker (`-v "$(pwd -W)/saida:/saida"`), evitando perda de arquivos em containers `--rm` com `--network none` nos estágios analíticos.
+- **Visualização (`docs/visualizacao.md` e `scripts/graficos.py`):** gráficos gerados no Python local (`matplotlib` e `pandas`) em `docs/img/` (`receita_por_categoria.png` e `participacao_receita.png`), com perguntas distintas (receita absoluta em `R$` na amostra e concentração percentual nas maiores categorias) e ressalva explícita de escopo amostral.
+- **API HTTP (`docs/api.md`):** documentação e validação dos endpoints (`GET /health`, `GET /receita-por-categoria`, `GET /receita-por-categoria/{category}`, `GET /top-categorias`, `GET /resumo`, `404` e `405`) servindo os dados de `saida/`.
